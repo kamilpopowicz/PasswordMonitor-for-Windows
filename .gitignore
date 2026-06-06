@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.nupkg
+TestResults/
+artifacts/
+publish/
+*.msix
+*.msixbundle
+*.appinstaller
+*.pfx
+*.snk
+*.log
