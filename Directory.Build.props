@@ -1,0 +1,24 @@
+<Project>
+  <PropertyGroup>
+    <!-- Single version source of truth (pre-PROD 0.0.1 -> 0.x.y; PROD begins at 1.0.0) -->
+    <!-- x-release-please-start-version -->
+    <Version>0.0.1</Version>
+    <!-- x-release-please-end -->
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+
+    <Product>PasswordMonitor for Windows</Product>
+    <Authors>Kamil Popowicz</Authors>
+    <Copyright>Copyright (c) 2026 Kamil Popowicz</Copyright>
+    <RepositoryUrl>https://github.com/kamilpopowicz/PasswordMonitor-for-Windows</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+  </PropertyGroup>
+</Project>
