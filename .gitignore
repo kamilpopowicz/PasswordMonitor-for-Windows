@@ -2,12 +2,16 @@ bin/
 obj/
 .vs/
 .vscode/
+.worktrees/
+.DS_Store
 *.user
 *.suo
 *.nupkg
 TestResults/
 artifacts/
 publish/
+AppPackages/
+BundleArtifacts/
 *.msix
 *.msixbundle
 *.appinstaller

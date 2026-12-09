@@ -1,0 +1,48 @@
+name: Feature Request
+description: Suggest an improvement for PasswordMonitor for Windows.
+title: "feat: "
+labels: ["enhancement", "windows"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting an improvement for PasswordMonitor for Windows!
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Motivation
+      description: What problem are you trying to solve or what limitation did you encounter?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe what you would like PasswordMonitor for Windows to do.
+    validations:
+      required: true
+  - type: dropdown
+    id: target-area
+    attributes:
+      label: Target Area
+      description: Which part of the application does this relate to?
+      options:
+        - "System Tray & Main Status Window"
+        - "Modal Expiration Alert & Weekend Guard"
+        - "Active Directory Read & Offline Cache"
+        - "Domain Password Change & SSO Guidance"
+        - "Background Startup, Wake & Notifications"
+        - "Settings (Icon-Rail UI)"
+        - "Logs & Diagnostics"
+        - "Auto-Updater & MSIX Installer"
+        - "Theme & Localization (EN/PL)"
+        - "Other"
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Any alternative solutions or workarounds you've considered.
+    validations:
+      required: false

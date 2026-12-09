@@ -1,0 +1,80 @@
+name: Bug Report
+description: Report a bug in PasswordMonitor for Windows.
+title: "fix: "
+labels: ["bug", "windows"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue! Do not report security vulnerabilities here; report them privately via [GitHub Security Advisories](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/security/advisories/new).
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A clear and concise description of the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Exact steps to reproduce the behavior.
+      placeholder: |
+        1. Open PasswordMonitor from system tray
+        2. Click 'Change password'
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected-vs-actual
+    attributes:
+      label: Expected vs Actual Behavior
+      description: What did you expect to happen, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows Version & Architecture
+      description: E.g., Windows 11 24H2 (26100) x64, Windows 10 22H2 x64.
+      placeholder: "Windows 11 24H2 x64"
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: PasswordMonitor Version
+      description: Exact version shown in About (e.g., 0.3.0 or 1.0.0).
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: identity-network-state
+    attributes:
+      label: Windows Identity / VPN State
+      description: What is your domain join and corporate network status?
+      options:
+        - "Classic AD domain-joined (Corporate LAN / Wi-Fi)"
+        - "Classic AD domain-joined (Connected via Corporate VPN)"
+        - "Classic AD domain-joined (Offline / Disconnected from VPN)"
+        - "Hybrid Entra / AD joined"
+        - "Entra ID (cloud-only) joined"
+        - "Local account (Workgroup / No domain)"
+        - "Unsure / Other"
+    validations:
+      required: true
+  - type: input
+    id: diagnostic-code
+    attributes:
+      label: Diagnostic Code (if applicable)
+      description: If an error dialog or log showed a diagnostic code like PM-PWD-*, PM-AD-*, or PM-UPD-*, enter it here.
+      placeholder: "e.g., PM-PWD-003"
+    validations:
+      required: false
+  - type: textarea
+    id: logs-screenshots
+    attributes:
+      label: Relevant Logs & Screenshots
+      description: "Paste relevant log excerpts or screenshots. IMPORTANT: Ensure passwords, corporate domains, usernames, and secrets are redacted before submitting."
+    validations:
+      required: false
