@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PasswordMonitor.Windows.ManifestSigner</RootNamespace>
+    <AssemblyName>ManifestSigner</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PasswordMonitor.Windows.Core\PasswordMonitor.Windows.Core.csproj" />
+  </ItemGroup>
+</Project>

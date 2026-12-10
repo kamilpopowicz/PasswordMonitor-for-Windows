@@ -13,18 +13,27 @@ public sealed partial class MainStatusWindow : Window
 {
     private readonly LocalizationService _localization;
     private readonly Func<Task> _checkNowAction;
+    private readonly Action _openPasswordChangeAction;
+    private readonly Action _openSettingsAction;
     private readonly Action _openLogsAction;
+    private readonly Action _openAboutAction;
     private readonly Action _quitAction;
 
     public MainStatusWindow(
         LocalizationService localization,
         Func<Task> checkNowAction,
+        Action openPasswordChangeAction,
+        Action openSettingsAction,
         Action openLogsAction,
+        Action openAboutAction,
         Action quitAction)
     {
         _localization = localization;
         _checkNowAction = checkNowAction;
+        _openPasswordChangeAction = openPasswordChangeAction;
+        _openSettingsAction = openSettingsAction;
         _openLogsAction = openLogsAction;
+        _openAboutAction = openAboutAction;
         _quitAction = quitAction;
 
         InitializeComponent();
@@ -35,15 +44,9 @@ public sealed partial class MainStatusWindow : Window
     public void RenderState(AppSemanticState state)
     {
         StatusHeadlineText.Text = ResolveStatusHeadline(state.StatusKind);
-
-        if (state.RemainingUnit.HasValue)
-        {
-            HeroCountdownText.Text = _localization.FormatRemainingUnit(state.RemainingUnit.Value);
-        }
-        else
-        {
-            HeroCountdownText.Text = "—";
-        }
+        HeroCountdownText.Text = state.RemainingUnit.HasValue
+            ? _localization.FormatRemainingUnit(state.RemainingUnit.Value)
+            : "—";
 
         if (state.ExpirationUtc.HasValue)
         {
@@ -82,18 +85,22 @@ public sealed partial class MainStatusWindow : Window
         }
 
         CheckNowButton.IsEnabled = !state.IsCheckingInBackground;
+        ChangePasswordButton.IsEnabled = state.PasswordChangeGate == PasswordChangeGateState.Available;
     }
 
     private void ApplyLocalizedLabels()
     {
         Title = _localization.GetString("AppTitle");
         CheckNowButton.Content = _localization.GetString("ActionCheckNow");
+        ChangePasswordButton.Content = _localization.GetString("ActionChangePassword");
+        SettingsButton.Content = _localization.GetString("ActionSettings");
         LogsButton.Content = _localization.GetString("ActionLogs");
+        AboutButton.Content = _localization.GetString("ActionAbout");
         QuitButton.Content = _localization.GetString("ActionQuit");
 
         string version = Assembly.GetExecutingAssembly()
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-            ?? "0.2.0";
+            ?? "0.9.0-rc.1";
         VersionFooterText.Text = $"{AppMetadata.ProductName} v{version}";
     }
 
@@ -133,18 +140,10 @@ public sealed partial class MainStatusWindow : Window
         _ => _localization.GetString("StatusErrorRecoverable")
     };
 
-    private async void OnCheckNowClicked(object sender, RoutedEventArgs e)
-    {
-        await _checkNowAction();
-    }
-
-    private void OnOpenLogsClicked(object sender, RoutedEventArgs e)
-    {
-        _openLogsAction();
-    }
-
-    private void OnQuitClicked(object sender, RoutedEventArgs e)
-    {
-        _quitAction();
-    }
+    private async void OnCheckNowClicked(object sender, RoutedEventArgs e) => await _checkNowAction();
+    private void OnChangePasswordClicked(object sender, RoutedEventArgs e) => _openPasswordChangeAction();
+    private void OnOpenSettingsClicked(object sender, RoutedEventArgs e) => _openSettingsAction();
+    private void OnOpenLogsClicked(object sender, RoutedEventArgs e) => _openLogsAction();
+    private void OnOpenAboutClicked(object sender, RoutedEventArgs e) => _openAboutAction();
+    private void OnQuitClicked(object sender, RoutedEventArgs e) => _quitAction();
 }

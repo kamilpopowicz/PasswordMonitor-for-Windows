@@ -70,21 +70,27 @@
       Grid.Row="1"
       Margin="0,16,0,16"
       Spacing="{StaticResource PMCardSpacing}">
-      <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMCardSpacing}">
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMTightSpacing}">
         <Button
           x:Name="CheckNowButton"
           Click="OnCheckNowClicked"
           Background="{ThemeResource PMAccentBrush}"
           Foreground="{ThemeResource PMTextOnAccentBrush}" />
         <Button
-          x:Name="LogsButton"
-          Click="OnOpenLogsClicked" />
+          x:Name="ChangePasswordButton"
+          IsEnabled="False"
+          Click="OnChangePasswordClicked" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMTightSpacing}">
+        <Button x:Name="SettingsButton" Click="OnOpenSettingsClicked" />
+        <Button x:Name="LogsButton" Click="OnOpenLogsClicked" />
       </StackPanel>
     </StackPanel>
 
     <Grid Grid.Row="2">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <TextBlock
@@ -94,8 +100,13 @@
         Foreground="{ThemeResource PMTextMutedBrush}"
         Style="{ThemeResource CaptionTextBlockStyle}" />
       <Button
-        x:Name="QuitButton"
+        x:Name="AboutButton"
         Grid.Column="1"
+        Margin="0,0,8,0"
+        Click="OnOpenAboutClicked" />
+      <Button
+        x:Name="QuitButton"
+        Grid.Column="2"
         Click="OnQuitClicked" />
     </Grid>
   </Grid>

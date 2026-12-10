@@ -6,7 +6,10 @@ namespace PasswordMonitor.Windows.App.Shell;
 public sealed record TrayMenuCallbacks(
     Action OpenMainWindow,
     Action CheckNow,
+    Action OpenPasswordChange,
+    Action OpenSettings,
     Action OpenLogs,
+    Action OpenAbout,
     Action QuitApp);
 
 /// <summary>
@@ -34,7 +37,10 @@ public sealed class TrayIconController : IDisposable
 
     private const uint CmdOpen = 1001;
     private const uint CmdCheckNow = 1002;
-    private const uint CmdLogs = 1003;
+    private const uint CmdChangePassword = 1003;
+    private const uint CmdSettings = 1004;
+    private const uint CmdLogs = 1005;
+    private const uint CmdAbout = 1006;
     private const uint CmdQuit = 1099;
 
     private readonly LocalizationService _localization;
@@ -71,18 +77,8 @@ public sealed class TrayIconController : IDisposable
 
         _ = RegisterClassExW(ref wndClass);
         _messageWindowHandle = CreateWindowExW(
-            0,
-            _className,
-            "PasswordMonitorTrayHost",
-            0,
-            0,
-            0,
-            0,
-            0,
-            new nint(-3), // HWND_MESSAGE
-            nint.Zero,
-            hInstance,
-            nint.Zero);
+            0, _className, "PasswordMonitorTrayHost", 0, 0, 0, 0, 0,
+            new nint(-3), nint.Zero, hInstance, nint.Zero);
 
         if (_messageWindowHandle == nint.Zero)
         {
@@ -136,7 +132,7 @@ public sealed class TrayIconController : IDisposable
             uID = 1,
             uFlags = NifMessage | NifIcon | NifTip,
             uCallbackMessage = WmTrayCallback,
-            hIcon = LoadIconW(nint.Zero, new nint(32512)), // IDI_APPLICATION
+            hIcon = LoadIconW(nint.Zero, new nint(32512)),
             szTip = truncated
         };
     }
@@ -179,7 +175,11 @@ public sealed class TrayIconController : IDisposable
         {
             _ = AppendMenuW(menu, MfString, CmdOpen, _localization.GetString("ActionOpenStatus"));
             _ = AppendMenuW(menu, MfString, CmdCheckNow, _localization.GetString("ActionCheckNow"));
+            _ = AppendMenuW(menu, MfString, CmdChangePassword, _localization.GetString("ActionChangePassword"));
+            _ = AppendMenuW(menu, MfSeparator, 0, null);
+            _ = AppendMenuW(menu, MfString, CmdSettings, _localization.GetString("ActionSettings"));
             _ = AppendMenuW(menu, MfString, CmdLogs, _localization.GetString("ActionLogs"));
+            _ = AppendMenuW(menu, MfString, CmdAbout, _localization.GetString("ActionAbout"));
             _ = AppendMenuW(menu, MfSeparator, 0, null);
             _ = AppendMenuW(menu, MfString, CmdQuit, _localization.GetString("ActionQuit"));
 
@@ -201,29 +201,20 @@ public sealed class TrayIconController : IDisposable
     {
         switch (cmd)
         {
-            case CmdOpen:
-                _callbacks.OpenMainWindow();
-                break;
-            case CmdCheckNow:
-                _callbacks.CheckNow();
-                break;
-            case CmdLogs:
-                _callbacks.OpenLogs();
-                break;
-            case CmdQuit:
-                _callbacks.QuitApp();
-                break;
+            case CmdOpen: _callbacks.OpenMainWindow(); break;
+            case CmdCheckNow: _callbacks.CheckNow(); break;
+            case CmdChangePassword: _callbacks.OpenPasswordChange(); break;
+            case CmdSettings: _callbacks.OpenSettings(); break;
+            case CmdLogs: _callbacks.OpenLogs(); break;
+            case CmdAbout: _callbacks.OpenAbout(); break;
+            case CmdQuit: _callbacks.QuitApp(); break;
         }
     }
 
     private delegate nint WndProcDelegate(nint hWnd, uint msg, nuint wParam, nint lParam);
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct Point
-    {
-        public int X;
-        public int Y;
-    }
+    private struct Point { public int X; public int Y; }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct WndClassEx
@@ -266,18 +257,8 @@ public sealed class TrayIconController : IDisposable
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern nint CreateWindowExW(
-        uint dwExStyle,
-        string lpClassName,
-        string lpWindowName,
-        uint dwStyle,
-        int x,
-        int y,
-        int nWidth,
-        int nHeight,
-        nint hWndParent,
-        nint hMenu,
-        nint hInstance,
-        nint lpParam);
+        uint dwExStyle, string lpClassName, string lpWindowName, uint dwStyle,
+        int x, int y, int nWidth, int nHeight, nint hWndParent, nint hMenu, nint hInstance, nint lpParam);
 
     [DllImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
@@ -317,12 +298,5 @@ public sealed class TrayIconController : IDisposable
 
     [DllImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern uint TrackPopupMenu(
-        nint hMenu,
-        uint uFlags,
-        int x,
-        int y,
-        int nReserved,
-        nint hWnd,
-        nint prcRect);
+    private static extern uint TrackPopupMenu(nint hMenu, uint uFlags, int x, int y, int nReserved, nint hWnd, nint prcRect);
 }

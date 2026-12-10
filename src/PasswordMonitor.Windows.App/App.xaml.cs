@@ -4,27 +4,42 @@ using PasswordMonitor.Windows.App.Shell;
 using PasswordMonitor.Windows.App.Views;
 using PasswordMonitor.Windows.Core.Diagnostics;
 using PasswordMonitor.Windows.Core.Directory;
+using PasswordMonitor.Windows.Core.Notifications;
+using PasswordMonitor.Windows.Core.PasswordChange;
+using PasswordMonitor.Windows.Core.Settings;
 using PasswordMonitor.Windows.Core.State;
 using PasswordMonitor.Windows.Platform.Diagnostics;
 using PasswordMonitor.Windows.Platform.Directory;
+using PasswordMonitor.Windows.Platform.Maintenance;
+using PasswordMonitor.Windows.Platform.PasswordChange;
+using PasswordMonitor.Windows.Platform.Power;
+using PasswordMonitor.Windows.Platform.Settings;
+using PasswordMonitor.Windows.Platform.Startup;
 using PasswordMonitor.Windows.Platform.Storage;
 
 namespace PasswordMonitor.Windows.App;
 
 public partial class App : Application
 {
-    private const int DefaultMaxPasswordAgeDays = 30;
-    private const int DefaultWarningThresholdDays = 7;
-
     private SingleInstanceManager? _singleInstance;
     private PerUserFileLogger? _logger;
+    private PerUserSettingsStore? _settingsStore;
+    private PerUserStartupRegistration? _startupRegistration;
+    private LocalDataCleanupService? _cleanupService;
+    private SessionAndPowerMonitor? _powerMonitor;
     private DirectoryReadCoordinator? _directoryCoordinator;
+    private IPasswordChangeService? _passwordChangeService;
     private LocalizationService? _localization;
     private ThemeService? _themeService;
     private WindowCoordinator? _windowCoordinator;
     private TrayIconController? _trayController;
     private MainStatusWindow? _mainWindow;
+    private AboutWindow? _aboutWindow;
+
+    private AppSettings _settings = AppSettings.Defaults;
+    private NotificationPersistedState _notificationState = new();
     private AppSemanticState? _currentState;
+    private DateTimeOffset? _lastPasswordSetUtc;
 
     public App()
     {
@@ -41,16 +56,31 @@ public partial class App : Application
         }
 
         var sanitizer = new PrivacyLogSanitizer();
-        _logger = new PerUserFileLogger(sanitizer: sanitizer);
+        _settingsStore = new PerUserSettingsStore();
+        _settings = _settingsStore.Load();
+
+        _logger = new PerUserFileLogger(sanitizer: sanitizer)
+        {
+            MinimalLoggingEnabled = _settings.MinimalLogging
+        };
+
+        _startupRegistration = new PerUserStartupRegistration();
+        _cleanupService = new LocalDataCleanupService(startupRegistration: _startupRegistration);
         var cache = new PerUserFilePasswordStatusCache(logger: _logger);
         var adProvider = new WindowsActiveDirectoryProvider(sanitizer: sanitizer);
         _directoryCoordinator = new DirectoryReadCoordinator(adProvider, cache, _logger);
+        _passwordChangeService = new WindowsDomainPasswordChangeService(_logger);
 
         _localization = new LocalizationService();
+        _localization.SetLanguage(_settings.AppLanguage);
         _themeService = new ThemeService();
+        _themeService.ApplyTheme(ParseThemeMode(_settings.ThemeMode), []);
         _windowCoordinator = new WindowCoordinator(_themeService);
 
-        _logger.Log(LogSeverity.Info, "App", "PasswordMonitor for Windows launched.");
+        _logger.Log(
+            LogSeverity.Info,
+            "Settings",
+            $"Settings loaded at launch: threshold={_settings.WarningThresholdDays}d, notify={_settings.NotificationTime}, quiet={_settings.QuietHoursStart}-{_settings.QuietHoursEnd}, autoUpdate={_settings.AutomaticUpdateChecks}.");
 
         OpenMainStatusWindow();
 
@@ -58,12 +88,18 @@ public partial class App : Application
             _localization,
             new TrayMenuCallbacks(
                 OpenMainWindow: OpenMainStatusWindow,
-                CheckNow: () => _ = RefreshPasswordStatusAsync(),
+                CheckNow: () => _ = RefreshPasswordStatusAsync(NotificationCheckReason.CheckNow),
+                OpenPasswordChange: OpenPasswordChangeWindow,
+                OpenSettings: OpenSettingsWindow,
                 OpenLogs: OpenLogsWindow,
+                OpenAbout: OpenAboutWindow,
                 QuitApp: QuitApplication));
         _trayController.Initialize(_localization.GetString("AppTitle"));
 
-        _ = RefreshPasswordStatusAsync();
+        _powerMonitor = new SessionAndPowerMonitor(() => _ = RefreshPasswordStatusAsync(NotificationCheckReason.Automatic));
+        _powerMonitor.Start();
+
+        _ = RefreshPasswordStatusAsync(NotificationCheckReason.Automatic);
     }
 
     private void OpenMainStatusWindow()
@@ -79,14 +115,12 @@ public partial class App : Application
             {
                 _mainWindow = new MainStatusWindow(
                     _localization,
-                    RefreshPasswordStatusAsync,
+                    () => RefreshPasswordStatusAsync(NotificationCheckReason.CheckNow),
+                    OpenPasswordChangeWindow,
+                    OpenSettingsWindow,
                     OpenLogsWindow,
+                    OpenAboutWindow,
                     QuitApplication);
-                if (_currentState is not null)
-                {
-                    _mainWindow.RenderState(_currentState);
-                }
-
                 return _mainWindow;
             });
 
@@ -94,6 +128,32 @@ public partial class App : Application
         {
             main.RenderState(_currentState);
         }
+    }
+
+    private void OpenSettingsWindow()
+    {
+        if (_windowCoordinator is null || _localization is null)
+        {
+            return;
+        }
+
+        string domainSummary = _currentState?.StatusKind switch
+        {
+            AppStatusKind.NoDomain => _localization.GetString("StatusNoDomain"),
+            AppStatusKind.UnsupportedIdentity => _localization.GetString("StatusUnsupportedIdentity"),
+            _ => _localization.GetString("StatusHealthy")
+        };
+
+        _ = _windowCoordinator.ShowOrActivate(
+            AppWindowKind.Settings,
+            () => new SettingsWindow(
+                _settings,
+                domainSummary,
+                _localization,
+                ApplySavedSettings,
+                OpenTestExpirationAlert,
+                OpenAboutWindow,
+                DeleteAllLocalData));
     }
 
     private void OpenLogsWindow()
@@ -108,7 +168,96 @@ public partial class App : Application
             () => new LogsWindow(_logger, _localization));
     }
 
-    private async Task RefreshPasswordStatusAsync()
+    private void OpenPasswordChangeWindow()
+    {
+        if (_windowCoordinator is null || _passwordChangeService is null || _localization is null)
+        {
+            return;
+        }
+
+        _ = _windowCoordinator.ShowOrActivate(
+            AppWindowKind.PasswordChange,
+            () => new PasswordChangeWindow(
+                _passwordChangeService,
+                _localization,
+                () => _lastPasswordSetUtc,
+                () => RefreshPasswordStatusAsync(NotificationCheckReason.Automatic)));
+    }
+
+    private void OpenAboutWindow()
+    {
+        if (_windowCoordinator is null || _localization is null)
+        {
+            return;
+        }
+
+        _ = _windowCoordinator.ShowOrActivate(
+            AppWindowKind.About,
+            () =>
+            {
+                _aboutWindow = new AboutWindow(
+                    _localization,
+                    () =>
+                    {
+                        _aboutWindow?.RenderUpdateState(UpdateBannerState.UpToDate, null, null);
+                        return Task.CompletedTask;
+                    },
+                    OpenLogsWindow);
+                return _aboutWindow;
+            });
+    }
+
+    private void OpenTestExpirationAlert()
+    {
+        if (_windowCoordinator is null || _localization is null)
+        {
+            return;
+        }
+
+        DateTimeOffset testExpiry = DateTimeOffset.UtcNow.AddDays(2).AddHours(4);
+        _ = _windowCoordinator.ShowOrActivate(
+            AppWindowKind.ExpirationAlert,
+            () => new ExpirationAlertWindow(
+                testExpiry,
+                isDomainAvailable: _directoryCoordinator?.DomainReachabilityConfirmed == true,
+                isTestMode: true,
+                _localization,
+                OpenPasswordChangeWindow,
+                () => { }));
+    }
+
+    private void ApplySavedSettings(AppSettings updated)
+    {
+        IReadOnlyList<string> changed = SettingsValidator.ComputeChangedKeys(_settings, updated);
+        _settings = updated;
+        _settingsStore?.Save(updated);
+        _startupRegistration?.SetEnabled(updated.LaunchAtLogin);
+
+        if (_logger is not null)
+        {
+            _logger.MinimalLoggingEnabled = updated.MinimalLogging;
+            if (changed.Count > 0)
+            {
+                _logger.Log(LogSeverity.Info, "Settings", $"Settings saved: {string.Join(", ", changed)}.");
+            }
+        }
+
+        _localization?.SetLanguage(updated.AppLanguage);
+        if (_themeService is not null && _windowCoordinator is not null)
+        {
+            _themeService.ApplyTheme(ParseThemeMode(updated.ThemeMode), _windowCoordinator.OpenWindows);
+        }
+    }
+
+    private void DeleteAllLocalData()
+    {
+        _cleanupService?.DeleteAllLocalAppData(disableStartup: true);
+        _settings = AppSettings.Defaults;
+        _notificationState = new NotificationPersistedState();
+        _logger?.Log(LogSeverity.Info, "Maintenance", "Local application data cleared by user.");
+    }
+
+    private async Task RefreshPasswordStatusAsync(NotificationCheckReason reason)
     {
         if (_directoryCoordinator is null || _localization is null)
         {
@@ -120,7 +269,7 @@ public partial class App : Application
             IsChecking: true,
             DomainReachabilityConfirmed: _directoryCoordinator.DomainReachabilityConfirmed,
             Snapshot: null,
-            WarningThresholdDays: DefaultWarningThresholdDays,
+            WarningThresholdDays: _settings.WarningThresholdDays,
             UpdateBanner: UpdateBannerState.None,
             AvailableUpdateVersion: null,
             DiagnosticCode: null,
@@ -128,20 +277,45 @@ public partial class App : Application
             ReferenceUtc: DateTimeOffset.UtcNow));
 
         CoordinatedStatusResult result = await _directoryCoordinator
-            .RefreshAsync(DefaultMaxPasswordAgeDays)
+            .RefreshAsync(_settings.MaxPasswordAgeDays)
             .ConfigureAwait(true);
+
+        _lastPasswordSetUtc = result.Snapshot?.LastSetUtc;
 
         UpdateAndRender(new AppStateInput(
             IdentityMode: result.IdentityMode,
             IsChecking: false,
             DomainReachabilityConfirmed: result.DomainReachabilityConfirmed,
             Snapshot: result.Snapshot,
-            WarningThresholdDays: DefaultWarningThresholdDays,
+            WarningThresholdDays: _settings.WarningThresholdDays,
             UpdateBanner: UpdateBannerState.None,
             AvailableUpdateVersion: null,
             DiagnosticCode: result.DiagnosticCode,
             IsFatalError: false,
             ReferenceUtc: DateTimeOffset.UtcNow));
+
+        NotificationDecisionResult decision = NotificationDecisionEngine.Evaluate(new NotificationDecisionInput(
+            Reason: reason,
+            ExpirationUtc: result.Snapshot?.ExpirationUtc,
+            Settings: _settings,
+            State: _notificationState,
+            NowUtc: DateTimeOffset.UtcNow,
+            IsAppWindowFocused: false,
+            IsCriticalUpdateBlocking: false));
+
+        _notificationState = decision.UpdatedState;
+        if (decision.ShouldNotify && result.Snapshot?.ExpirationUtc is DateTimeOffset expiryUtc && _windowCoordinator is not null)
+        {
+            _ = _windowCoordinator.ShowOrActivate(
+                AppWindowKind.ExpirationAlert,
+                () => new ExpirationAlertWindow(
+                    expiryUtc,
+                    isDomainAvailable: result.DomainReachabilityConfirmed,
+                    isTestMode: false,
+                    _localization,
+                    OpenPasswordChangeWindow,
+                    () => _notificationState = NotificationDecisionEngine.ApplySnooze(_notificationState, DateTimeOffset.UtcNow)));
+        }
     }
 
     private void UpdateAndRender(AppStateInput input)
@@ -161,10 +335,18 @@ public partial class App : Application
     private void QuitApplication()
     {
         _logger?.Log(LogSeverity.Info, "App", "PasswordMonitor shutting down cleanly.");
+        _powerMonitor?.Dispose();
         _trayController?.Dispose();
         _windowCoordinator?.CloseAll();
         _logger?.Dispose();
         _singleInstance?.Dispose();
         Exit();
     }
+
+    private static AppThemeMode ParseThemeMode(string raw) => raw.ToLowerInvariant() switch
+    {
+        "light" => AppThemeMode.Light,
+        "dark" => AppThemeMode.Dark,
+        _ => AppThemeMode.Auto
+    };
 }

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+  x:Class="PasswordMonitor.Windows.App.Views.ExpirationAlertWindow"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  Title="Password Expiration Alert">
+  <Grid
+    Background="{ThemeResource PMWindowCanvasBrush}"
+    Padding="{StaticResource PMWindowPadding}">
+    <StackPanel Spacing="{StaticResource PMSectionSpacing}">
+      <Border
+        Background="{ThemeResource PMPanelBackgroundBrush}"
+        BorderBrush="{ThemeResource PMDangerBrush}"
+        BorderThickness="{StaticResource PMHairlineBorderThickness}"
+        CornerRadius="{StaticResource PMPanelCornerRadius}"
+        Padding="{StaticResource PMPanelPadding}">
+        <StackPanel Spacing="{StaticResource PMTightSpacing}" HorizontalAlignment="Center">
+          <!-- Strict two-line countdown: Line 1 days, Line 2 live HH:mm:ss -->
+          <TextBlock
+            x:Name="CountdownDaysLine"
+            FontSize="{StaticResource PMHeroCountdownFontSize}"
+            FontWeight="Bold"
+            Foreground="{ThemeResource PMTextPrimaryBrush}"
+            HorizontalAlignment="Center" />
+          <TextBlock
+            x:Name="CountdownClockLine"
+            Style="{ThemeResource SubtitleTextBlockStyle}"
+            FontFamily="Cascadia Mono, Consolas"
+            Foreground="{ThemeResource PMTextSecondaryBrush}"
+            HorizontalAlignment="Center" />
+          <TextBlock
+            x:Name="ExactExpiryText"
+            Foreground="{ThemeResource PMTextSecondaryBrush}"
+            HorizontalAlignment="Center"
+            TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border
+        x:Name="WeekendGuardAlertBanner"
+        Visibility="Collapsed"
+        Background="{ThemeResource PMFieldBackgroundBrush}"
+        BorderBrush="{ThemeResource PMDangerBrush}"
+        BorderThickness="{StaticResource PMHairlineBorderThickness}"
+        CornerRadius="{StaticResource PMBadgeCornerRadius}"
+        Padding="{StaticResource PMCompactPadding}">
+        <TextBlock
+          x:Name="WeekendGuardAlertText"
+          FontWeight="SemiBold"
+          Foreground="{ThemeResource PMDangerBrush}"
+          TextWrapping="Wrap" />
+      </Border>
+
+      <TextBlock
+        x:Name="OfflineNoticeText"
+        Visibility="Collapsed"
+        Foreground="{ThemeResource PMWarningBrush}"
+        TextWrapping="Wrap" />
+
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMCardSpacing}">
+        <Button
+          x:Name="ChangePasswordButton"
+          Background="{ThemeResource PMAccentBrush}"
+          Foreground="{ThemeResource PMTextOnAccentBrush}"
+          Click="OnChangePasswordClicked" />
+        <Button x:Name="SnoozeButton" Click="OnSnoozeClicked" />
+        <Button x:Name="CloseOrEndTestButton" Click="OnCloseClicked" />
+      </StackPanel>
+
+      <Expander x:Name="PostChangeGuidanceExpander" HorizontalAlignment="Stretch">
+        <TextBlock
+          x:Name="PostChangeGuidanceBodyText"
+          Foreground="{ThemeResource PMTextSecondaryBrush}"
+          TextWrapping="Wrap" />
+      </Expander>
+    </StackPanel>
+  </Grid>
+</Window>
