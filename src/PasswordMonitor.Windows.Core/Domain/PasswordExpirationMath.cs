@@ -80,7 +80,7 @@ public static class PasswordExpirationMath
 
         string rawWeekday = local.ToString("dddd", culture);
         string capitalizedWeekday = rawWeekday.Length > 0
-            ? string.Concat(char.ToUpper(rawWeekday[0], culture), rawWeekday.AsSpan(1))
+            ? $"{char.ToUpper(rawWeekday[0], culture)}{rawWeekday[1..]}"
             : rawWeekday;
 
         bool isPolish = culture.TwoLetterISOLanguageName.Equals("pl", StringComparison.OrdinalIgnoreCase);

@@ -34,7 +34,7 @@ public sealed partial class PrivacyLogSanitizer : ILogSanitizer
             return "***";
         }
 
-        return string.Concat(trimmed[0], "***", trimmed[^1]);
+        return $"{trimmed[0]}***{trimmed[^1]}";
     }
 
     private static string EscapeControlCharacters(string input)
