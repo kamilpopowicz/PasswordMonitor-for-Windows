@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="AppTitle" xml:space="preserve"><value>PasswordMonitor</value></data>
+  <data name="StatusChecking" xml:space="preserve"><value>Checking password status…</value></data>
+  <data name="StatusHealthy" xml:space="preserve"><value>Password is up to date</value></data>
+  <data name="StatusWarning" xml:space="preserve"><value>Password expires soon</value></data>
+  <data name="StatusCritical" xml:space="preserve"><value>Password expires very soon</value></data>
+  <data name="StatusExpired" xml:space="preserve"><value>Password has expired</value></data>
+  <data name="StatusPasswordNeverExpires" xml:space="preserve"><value>Password does not expire</value></data>
+  <data name="StatusMustChangeAtNextLogon" xml:space="preserve"><value>Password change required at next sign-in</value></data>
+  <data name="StatusOfflineCache" xml:space="preserve"><value>Showing cached status (VPN or corporate network required)</value></data>
+  <data name="StatusNoDomain" xml:space="preserve"><value>No Active Directory domain detected</value></data>
+  <data name="StatusUnsupportedIdentity" xml:space="preserve"><value>Cloud-only account is not supported in this version</value></data>
+  <data name="StatusVpnRequired" xml:space="preserve"><value>Connect to your corporate network or VPN, then click Check now</value></data>
+  <data name="StatusCriticalUpdate" xml:space="preserve"><value>Critical app update required before continuing</value></data>
+  <data name="StatusErrorRecoverable" xml:space="preserve"><value>Unable to verify password status. Click Check now or open Logs.</value></data>
+  <data name="StatusErrorFatal" xml:space="preserve"><value>Application encountered a critical error. Open Logs for details.</value></data>
+
+  <data name="WeekendGuardNotice" xml:space="preserve"><value>Weekend Guard: expires over the weekend — change before leaving work.</value></data>
+  <data name="ExpirationDateFormat" xml:space="preserve"><value>Expires: {0}, {1}</value></data>
+  <data name="LastCheckedFormat" xml:space="preserve"><value>Last checked: {0}</value></data>
+
+  <data name="UnitDayOne" xml:space="preserve"><value>{0} day</value></data>
+  <data name="UnitDayFew" xml:space="preserve"><value>{0} days</value></data>
+  <data name="UnitDayMany" xml:space="preserve"><value>{0} days</value></data>
+  <data name="UnitHourOne" xml:space="preserve"><value>{0} hour</value></data>
+  <data name="UnitHourFew" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="UnitHourMany" xml:space="preserve"><value>{0} hours</value></data>
+  <data name="UnitMinuteOne" xml:space="preserve"><value>{0} minute</value></data>
+  <data name="UnitMinuteFew" xml:space="preserve"><value>{0} minutes</value></data>
+  <data name="UnitMinuteMany" xml:space="preserve"><value>{0} minutes</value></data>
+
+  <data name="ActionCheckNow" xml:space="preserve"><value>Check now</value></data>
+  <data name="ActionChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="ActionSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="ActionLogs" xml:space="preserve"><value>Logs</value></data>
+  <data name="ActionAbout" xml:space="preserve"><value>About</value></data>
+  <data name="ActionQuit" xml:space="preserve"><value>Quit</value></data>
+  <data name="ActionOpenStatus" xml:space="preserve"><value>Open PasswordMonitor</value></data>
+  <data name="ActionSave" xml:space="preserve"><value>Save</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Close</value></data>
+
+  <data name="LogsTitle" xml:space="preserve"><value>Diagnostic Logs</value></data>
+  <data name="LogsPrivacyNotice" xml:space="preserve"><value>Logs stay 100% local with owner-only permissions. Passwords and secrets are never recorded.</value></data>
+  <data name="LogsFilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="LogsFilterInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="LogsFilterWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="LogsFilterError" xml:space="preserve"><value>Error</value></data>
+  <data name="LogsFilterDebug" xml:space="preserve"><value>Debug</value></data>
+  <data name="LogsSearchPlaceholder" xml:space="preserve"><value>Filter logs…</value></data>
+  <data name="LogsAutoRefreshImmediate" xml:space="preserve"><value>Immediate</value></data>
+  <data name="LogsAutoRefresh1Min" xml:space="preserve"><value>1 min</value></data>
+  <data name="LogsAutoRefresh5Min" xml:space="preserve"><value>5 min</value></data>
+  <data name="LogsFollowLatest" xml:space="preserve"><value>Follow latest</value></data>
+  <data name="LogsActionRefresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="LogsActionShowInExplorer" xml:space="preserve"><value>Show in Explorer</value></data>
+  <data name="LogsActionExport" xml:space="preserve"><value>Export</value></data>
+  <data name="LogsActionClear" xml:space="preserve"><value>Clear</value></data>
+
+  <data name="SettingsTitle" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsTabGeneral" xml:space="preserve"><value>General</value></data>
+  <data name="SettingsTabNotifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="SettingsTabDirectory" xml:space="preserve"><value>Directory</value></data>
+  <data name="SettingsTabAdvanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="SettingsLanguageLabel" xml:space="preserve"><value>Language</value></data>
+  <data name="SettingsThemeLabel" xml:space="preserve"><value>Theme</value></data>
+  <data name="SettingsThemeAuto" xml:space="preserve"><value>Auto (System)</value></data>
+  <data name="SettingsThemeLight" xml:space="preserve"><value>Clear Sky (Light)</value></data>
+  <data name="SettingsThemeDark" xml:space="preserve"><value>Summer Night (Dark)</value></data>
+  <data name="SettingsLaunchAtLogin" xml:space="preserve"><value>Start automatically when signing in to Windows</value></data>
+  <data name="SettingsWarningThresholdLabel" xml:space="preserve"><value>Warning threshold (days)</value></data>
+  <data name="SettingsNotificationTimeLabel" xml:space="preserve"><value>Daily notification time (HH:mm)</value></data>
+  <data name="SettingsQuietHoursStartLabel" xml:space="preserve"><value>Quiet hours start (HH:mm)</value></data>
+  <data name="SettingsQuietHoursEndLabel" xml:space="preserve"><value>Quiet hours end (HH:mm)</value></data>
+  <data name="SettingsTestNotification" xml:space="preserve"><value>Test notification</value></data>
+  <data name="SettingsMaxAgeLabel" xml:space="preserve"><value>Fallback max password age (days)</value></data>
+  <data name="SettingsMinimalLogging" xml:space="preserve"><value>Minimal logging (hide debug entries)</value></data>
+  <data name="SettingsAutoUpdateChecks" xml:space="preserve"><value>Check for updates automatically</value></data>
+  <data name="SettingsUpdateCooldownNotice" xml:space="preserve"><value>PasswordMonitor checks at most once every 24 hours and shows a notification when an update is available.</value></data>
+  <data name="SettingsCheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="SettingsResetDefaults" xml:space="preserve"><value>Reset to defaults</value></data>
+  <data name="SettingsDeleteLocalData" xml:space="preserve"><value>Delete local data</value></data>
+  <data name="SettingsSavedNotice" xml:space="preserve"><value>Settings saved.</value></data>
+
+  <data name="AlertTitle" xml:space="preserve"><value>Password Expiration Alert</value></data>
+  <data name="AlertSnooze3Hours" xml:space="preserve"><value>Snooze (3 hours)</value></data>
+  <data name="AlertEndTest" xml:space="preserve"><value>End test</value></data>
+  <data name="AlertOfflineNotice" xml:space="preserve"><value>Corporate network or VPN is required to change your domain password.</value></data>
+  <data name="PostChangeGuidanceTitle" xml:space="preserve"><value>After changing your Windows domain password</value></data>
+  <data name="PostChangeGuidanceBody" xml:space="preserve"><value>1. Stay connected to your corporate network or VPN. 2. Lock Windows (Win+L) and unlock with your new password to update cached sign-in credentials. 3. Reconnect VPN or sign in again in corporate apps if prompted. PasswordMonitor never modifies Windows Credential Manager.</value></data>
+
+  <data name="PasswordChangeTitle" xml:space="preserve"><value>Change Domain Password</value></data>
+  <data name="PasswordCurrentLabel" xml:space="preserve"><value>Current password</value></data>
+  <data name="PasswordNewLabel" xml:space="preserve"><value>New password</value></data>
+  <data name="PasswordConfirmLabel" xml:space="preserve"><value>Confirm new password</value></data>
+  <data name="PasswordStrengthAdvisoryNote" xml:space="preserve"><value>Local strength indicator is advisory only; Active Directory domain policy is authoritative.</value></data>
+  <data name="PasswordStrengthVeryWeak" xml:space="preserve"><value>Strength: Very weak</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>Strength: Weak</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>Strength: Fair</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>Strength: Strong</value></data>
+  <data name="PasswordMismatchError" xml:space="preserve"><value>New password and confirmation do not match.</value></data>
+  <data name="PasswordChangeSuccessBanner" xml:space="preserve"><value>Domain password changed successfully. Follow the Windows lock/unlock steps below.</value></data>
+  <data name="PasswordChangeInvalidCurrent" xml:space="preserve"><value>Current password was rejected by the domain controller (PM-PWD-001).</value></data>
+  <data name="PasswordChangePolicyRejected" xml:space="preserve"><value>New password does not meet domain password policy requirements (PM-PWD-002).</value></data>
+  <data name="PasswordChangeTooSoon" xml:space="preserve"><value>Your password was changed recently and cannot be changed again yet due to minimum password age policy (PM-PWD-002).</value></data>
+  <data name="PasswordChangeDomainUnavailable" xml:space="preserve"><value>Domain controller is unreachable. Connect to corporate network or VPN and try again (PM-PWD-003).</value></data>
+  <data name="PasswordChangeAccountLocked" xml:space="preserve"><value>Account is locked or disabled. Contact IT support (PM-PWD-004).</value></data>
+  <data name="PasswordChangeNotAuthorized" xml:space="preserve"><value>This account is not permitted to change its password (PM-PWD-005).</value></data>
+
+  <data name="AboutTitle" xml:space="preserve"><value>About PasswordMonitor</value></data>
+  <data name="AboutVersionFormat" xml:space="preserve"><value>Version {0} ({1})</value></data>
+  <data name="AboutChannelPreProd" xml:space="preserve"><value>Pre-PROD</value></data>
+  <data name="AboutChannelStable" xml:space="preserve"><value>Stable</value></data>
+  <data name="AboutUpdateUpToDate" xml:space="preserve"><value>PasswordMonitor is up to date.</value></data>
+  <data name="AboutUpdateChecking" xml:space="preserve"><value>Checking GitHub Releases for signed updates…</value></data>
+  <data name="AboutUpdateAvailableFormat" xml:space="preserve"><value>Verified update {0} is available.</value></data>
+  <data name="AboutUpdateCriticalFormat" xml:space="preserve"><value>Critical verified update {0} is required.</value></data>
+  <data name="AboutUpdateErrorFormat" xml:space="preserve"><value>Update check failed ({0}). Verify network/proxy and retry.</value></data>
+  <data name="AboutOpenReleaseNotes" xml:space="preserve"><value>Release Notes</value></data>
+</root>

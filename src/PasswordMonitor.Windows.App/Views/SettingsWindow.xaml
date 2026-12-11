@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+  x:Class="PasswordMonitor.Windows.App.Views.SettingsWindow"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  Title="Settings">
+  <Grid Background="{ThemeResource PMWindowCanvasBrush}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="156" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <!-- 4-Tab Icon Rail (macOS v1.13.0 parity: General, Notifications, Directory, Advanced; Ctrl+1..4) -->
+    <Border
+      Grid.Column="0"
+      Background="{ThemeResource PMWindowDeepBrush}"
+      BorderBrush="{ThemeResource PMPanelStrokeBrush}"
+      BorderThickness="0,0,1,0"
+      Padding="{StaticResource PMCompactPadding}">
+      <StackPanel Spacing="{StaticResource PMTightSpacing}">
+        <Button x:Name="GeneralTabButton" HorizontalAlignment="Stretch" Click="OnGeneralTabClicked" />
+        <Button x:Name="NotificationsTabButton" HorizontalAlignment="Stretch" Click="OnNotificationsTabClicked" />
+        <Button x:Name="DirectoryTabButton" HorizontalAlignment="Stretch" Click="OnDirectoryTabClicked" />
+        <Button x:Name="AdvancedTabButton" HorizontalAlignment="Stretch" Click="OnAdvancedTabClicked" />
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Column="1" Padding="{StaticResource PMWindowPadding}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <ScrollViewer Grid.Row="0">
+        <StackPanel Spacing="{StaticResource PMCardSpacing}">
+          <!-- General Tab -->
+          <StackPanel x:Name="GeneralPanel" Spacing="{StaticResource PMCardSpacing}">
+            <TextBlock x:Name="LanguageLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            <ComboBox x:Name="LanguageComboBox" Width="220" />
+            <TextBlock x:Name="ThemeLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            <ComboBox x:Name="ThemeComboBox" Width="220" />
+            <CheckBox x:Name="LaunchAtLoginCheckBox" />
+          </StackPanel>
+
+          <!-- Notifications Tab -->
+          <StackPanel x:Name="NotificationsPanel" Visibility="Collapsed" Spacing="{StaticResource PMCardSpacing}">
+            <TextBlock x:Name="WarningThresholdLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            <NumberBox x:Name="WarningThresholdBox" Minimum="1" Maximum="365" Width="160" HorizontalAlignment="Left" />
+            <TextBlock x:Name="NotificationTimeLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            <TextBox x:Name="NotificationTimeBox" Width="160" HorizontalAlignment="Left" />
+            <TextBlock x:Name="QuietHoursStartLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            <TextBox x:Name="QuietHoursStartBox" Width="160" HorizontalAlignment="Left" />
+            <TextBlock x:Name="QuietHoursEndLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            <TextBox x:Name="QuietHoursEndBox" Width="160" HorizontalAlignment="Left" />
+            <Button x:Name="TestNotificationButton" Click="OnTestNotificationClicked" />
+          </StackPanel>
+
+          <!-- Directory Tab -->
+          <StackPanel x:Name="DirectoryPanel" Visibility="Collapsed" Spacing="{StaticResource PMCardSpacing}">
+            <TextBlock x:Name="DomainStatusText" Foreground="{ThemeResource PMTextSecondaryBrush}" TextWrapping="Wrap" />
+            <TextBlock x:Name="MaxAgeLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            <NumberBox x:Name="MaxAgeBox" Minimum="1" Maximum="3650" Width="160" HorizontalAlignment="Left" />
+          </StackPanel>
+
+          <!-- Advanced Tab -->
+          <StackPanel x:Name="AdvancedPanel" Visibility="Collapsed" Spacing="{StaticResource PMCardSpacing}">
+            <CheckBox x:Name="MinimalLoggingCheckBox" />
+            <CheckBox x:Name="AutoUpdateChecksCheckBox" />
+            <TextBlock
+              x:Name="UpdateCooldownNoticeText"
+              Foreground="{ThemeResource PMTextMutedBrush}"
+              Style="{ThemeResource CaptionTextBlockStyle}"
+              TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMTightSpacing}">
+              <Button x:Name="CheckUpdatesButton" Click="OnCheckUpdatesClicked" />
+              <Button x:Name="ResetDefaultsButton" Click="OnResetDefaultsClicked" />
+              <Button
+                x:Name="DeleteLocalDataButton"
+                Background="{ThemeResource PMDangerButtonFillBrush}"
+                Foreground="{ThemeResource PMTextOnAccentBrush}"
+                Click="OnDeleteLocalDataClicked" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <Grid Grid.Row="1" Margin="0,16,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock
+          x:Name="FeedbackText"
+          Grid.Column="0"
+          VerticalAlignment="Center"
+          Foreground="{ThemeResource PMSuccessBrush}"
+          Style="{ThemeResource CaptionTextBlockStyle}" />
+        <Button
+          x:Name="SaveButton"
+          Grid.Column="1"
+          Background="{ThemeResource PMAccentBrush}"
+          Foreground="{ThemeResource PMTextOnAccentBrush}"
+          Click="OnSaveClicked" />
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

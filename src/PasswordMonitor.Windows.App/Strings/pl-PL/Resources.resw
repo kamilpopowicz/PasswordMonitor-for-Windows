@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="AppTitle" xml:space="preserve"><value>PasswordMonitor</value></data>
+  <data name="StatusChecking" xml:space="preserve"><value>Sprawdzanie statusu hasła…</value></data>
+  <data name="StatusHealthy" xml:space="preserve"><value>Hasło jest aktualne</value></data>
+  <data name="StatusWarning" xml:space="preserve"><value>Hasło wkrótce wygasa</value></data>
+  <data name="StatusCritical" xml:space="preserve"><value>Hasło wygasa bardzo szybko</value></data>
+  <data name="StatusExpired" xml:space="preserve"><value>Hasło wygasło</value></data>
+  <data name="StatusPasswordNeverExpires" xml:space="preserve"><value>Hasło nie wygasa</value></data>
+  <data name="StatusMustChangeAtNextLogon" xml:space="preserve"><value>Wymagana zmiana hasła przy następnym logowaniu</value></data>
+  <data name="StatusOfflineCache" xml:space="preserve"><value>Wyświetlany stan z pamięci podręcznej (wymagany VPN lub sieć firmowa)</value></data>
+  <data name="StatusNoDomain" xml:space="preserve"><value>Nie wykryto domeny Active Directory</value></data>
+  <data name="StatusUnsupportedIdentity" xml:space="preserve"><value>Konto wyłącznie chmurowe nie jest wspierane w tej wersji</value></data>
+  <data name="StatusVpnRequired" xml:space="preserve"><value>Połącz się z siecią firmową lub VPN, a następnie kliknij Sprawdź teraz</value></data>
+  <data name="StatusCriticalUpdate" xml:space="preserve"><value>Wymagana krytyczna aktualizacja aplikacji</value></data>
+  <data name="StatusErrorRecoverable" xml:space="preserve"><value>Nie udało się sprawdzić statusu hasła. Kliknij Sprawdź teraz lub otwórz Logi.</value></data>
+  <data name="StatusErrorFatal" xml:space="preserve"><value>Wystąpił krytyczny błąd aplikacji. Sprawdź szczegóły w Logach.</value></data>
+
+  <data name="WeekendGuardNotice" xml:space="preserve"><value>Weekend Guard: hasło wygasa w weekend — zmień je przed wyjściem z pracy.</value></data>
+  <data name="ExpirationDateFormat" xml:space="preserve"><value>Wygasa: {0}, {1}</value></data>
+  <data name="LastCheckedFormat" xml:space="preserve"><value>Ostatnie sprawdzenie: {0}</value></data>
+
+  <data name="UnitDayOne" xml:space="preserve"><value>{0} dzień</value></data>
+  <data name="UnitDayFew" xml:space="preserve"><value>{0} dni</value></data>
+  <data name="UnitDayMany" xml:space="preserve"><value>{0} dni</value></data>
+  <data name="UnitHourOne" xml:space="preserve"><value>{0} godzina</value></data>
+  <data name="UnitHourFew" xml:space="preserve"><value>{0} godziny</value></data>
+  <data name="UnitHourMany" xml:space="preserve"><value>{0} godzin</value></data>
+  <data name="UnitMinuteOne" xml:space="preserve"><value>{0} minuta</value></data>
+  <data name="UnitMinuteFew" xml:space="preserve"><value>{0} minuty</value></data>
+  <data name="UnitMinuteMany" xml:space="preserve"><value>{0} minut</value></data>
+
+  <data name="ActionCheckNow" xml:space="preserve"><value>Sprawdź teraz</value></data>
+  <data name="ActionChangePassword" xml:space="preserve"><value>Zmień hasło</value></data>
+  <data name="ActionSettings" xml:space="preserve"><value>Ustawienia</value></data>
+  <data name="ActionLogs" xml:space="preserve"><value>Logi</value></data>
+  <data name="ActionAbout" xml:space="preserve"><value>O aplikacji</value></data>
+  <data name="ActionQuit" xml:space="preserve"><value>Zakończ</value></data>
+  <data name="ActionOpenStatus" xml:space="preserve"><value>Otwórz PasswordMonitor</value></data>
+  <data name="ActionSave" xml:space="preserve"><value>Zapisz</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Anuluj</value></data>
+  <data name="ActionClose" xml:space="preserve"><value>Zamknij</value></data>
+
+  <data name="LogsTitle" xml:space="preserve"><value>Logi diagnostyczne</value></data>
+  <data name="LogsPrivacyNotice" xml:space="preserve"><value>Logi są przechowywane wyłącznie lokalnie z uprawnieniami tylko dla właściciela. Hasła i sekrety nigdy nie są zapisywane.</value></data>
+  <data name="LogsFilterAll" xml:space="preserve"><value>Wszystkie</value></data>
+  <data name="LogsFilterInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="LogsFilterWarning" xml:space="preserve"><value>Ostrzeżenia</value></data>
+  <data name="LogsFilterError" xml:space="preserve"><value>Błędy</value></data>
+  <data name="LogsFilterDebug" xml:space="preserve"><value>Debug</value></data>
+  <data name="LogsSearchPlaceholder" xml:space="preserve"><value>Filtruj logi…</value></data>
+  <data name="LogsAutoRefreshImmediate" xml:space="preserve"><value>Natychmiast</value></data>
+  <data name="LogsAutoRefresh1Min" xml:space="preserve"><value>1 min</value></data>
+  <data name="LogsAutoRefresh5Min" xml:space="preserve"><value>5 min</value></data>
+  <data name="LogsFollowLatest" xml:space="preserve"><value>Śledź najnowsze</value></data>
+  <data name="LogsActionRefresh" xml:space="preserve"><value>Odśwież</value></data>
+  <data name="LogsActionShowInExplorer" xml:space="preserve"><value>Pokaż w Eksploratorze</value></data>
+  <data name="LogsActionExport" xml:space="preserve"><value>Eksportuj</value></data>
+  <data name="LogsActionClear" xml:space="preserve"><value>Wyczyść</value></data>
+
+  <data name="SettingsTitle" xml:space="preserve"><value>Ustawienia</value></data>
+  <data name="SettingsTabGeneral" xml:space="preserve"><value>Ogólne</value></data>
+  <data name="SettingsTabNotifications" xml:space="preserve"><value>Powiadomienia</value></data>
+  <data name="SettingsTabDirectory" xml:space="preserve"><value>Domena</value></data>
+  <data name="SettingsTabAdvanced" xml:space="preserve"><value>Zaawansowane</value></data>
+  <data name="SettingsLanguageLabel" xml:space="preserve"><value>Język</value></data>
+  <data name="SettingsThemeLabel" xml:space="preserve"><value>Motyw</value></data>
+  <data name="SettingsThemeAuto" xml:space="preserve"><value>Automatyczny (System)</value></data>
+  <data name="SettingsThemeLight" xml:space="preserve"><value>Clear Sky (Jasny)</value></data>
+  <data name="SettingsThemeDark" xml:space="preserve"><value>Summer Night (Ciemny)</value></data>
+  <data name="SettingsLaunchAtLogin" xml:space="preserve"><value>Uruchamiaj automatycznie po zalogowaniu do Windows</value></data>
+  <data name="SettingsWarningThresholdLabel" xml:space="preserve"><value>Próg ostrzegania (dni)</value></data>
+  <data name="SettingsNotificationTimeLabel" xml:space="preserve"><value>Godzina codziennego powiadomienia (HH:mm)</value></data>
+  <data name="SettingsQuietHoursStartLabel" xml:space="preserve"><value>Początek godzin ciszy (HH:mm)</value></data>
+  <data name="SettingsQuietHoursEndLabel" xml:space="preserve"><value>Koniec godzin ciszy (HH:mm)</value></data>
+  <data name="SettingsTestNotification" xml:space="preserve"><value>Testuj powiadomienie</value></data>
+  <data name="SettingsMaxAgeLabel" xml:space="preserve"><value>Zapasowy maksymalny wiek hasła (dni)</value></data>
+  <data name="SettingsMinimalLogging" xml:space="preserve"><value>Minimalne logowanie (ukryj wpisy debug)</value></data>
+  <data name="SettingsAutoUpdateChecks" xml:space="preserve"><value>Sprawdzaj aktualizacje automatycznie</value></data>
+  <data name="SettingsUpdateCooldownNotice" xml:space="preserve"><value>PasswordMonitor sprawdza aktualizacje najwyżej raz na 24 godziny i pokazuje powiadomienie, gdy nowa wersja jest dostępna.</value></data>
+  <data name="SettingsCheckForUpdates" xml:space="preserve"><value>Sprawdź aktualizacje</value></data>
+  <data name="SettingsResetDefaults" xml:space="preserve"><value>Przywróć domyślne</value></data>
+  <data name="SettingsDeleteLocalData" xml:space="preserve"><value>Usuń dane lokalne</value></data>
+  <data name="SettingsSavedNotice" xml:space="preserve"><value>Zapisano ustawienia.</value></data>
+
+  <data name="AlertTitle" xml:space="preserve"><value>Alert wygasania hasła</value></data>
+  <data name="AlertSnooze3Hours" xml:space="preserve"><value>Drzemka (3 godziny)</value></data>
+  <data name="AlertEndTest" xml:space="preserve"><value>Zakończ test</value></data>
+  <data name="AlertOfflineNotice" xml:space="preserve"><value>Do zmiany hasła domenowego wymagana jest sieć firmowa lub VPN.</value></data>
+  <data name="PostChangeGuidanceTitle" xml:space="preserve"><value>Po zmianie hasła domenowego w Windows</value></data>
+  <data name="PostChangeGuidanceBody" xml:space="preserve"><value>1. Pozostań w sieci firmowej lub na VPN. 2. Zablokuj Windows (Win+L) i odblokuj nowym hasłem, aby zaktualizować lokalne poświadczenia logowania. 3. Połącz ponownie VPN lub zaloguj się w aplikacjach firmowych, jeśli poproszą. PasswordMonitor nigdy nie modyfikuje Menedżera poświadczeń Windows.</value></data>
+
+  <data name="PasswordChangeTitle" xml:space="preserve"><value>Zmiana hasła domenowego</value></data>
+  <data name="PasswordCurrentLabel" xml:space="preserve"><value>Obecne hasło</value></data>
+  <data name="PasswordNewLabel" xml:space="preserve"><value>Nowe hasło</value></data>
+  <data name="PasswordConfirmLabel" xml:space="preserve"><value>Potwierdź nowe hasło</value></data>
+  <data name="PasswordStrengthAdvisoryNote" xml:space="preserve"><value>Lokalny wskaźnik siły hasła ma charakter doradczy; wiążąca jest polityka domeny Active Directory.</value></data>
+  <data name="PasswordStrengthVeryWeak" xml:space="preserve"><value>Siła: Bardzo słabe</value></data>
+  <data name="PasswordStrengthWeak" xml:space="preserve"><value>Siła: Słabe</value></data>
+  <data name="PasswordStrengthFair" xml:space="preserve"><value>Siła: Średnie</value></data>
+  <data name="PasswordStrengthStrong" xml:space="preserve"><value>Siła: Silne</value></data>
+  <data name="PasswordMismatchError" xml:space="preserve"><value>Nowe hasło i potwierdzenie nie są identyczne.</value></data>
+  <data name="PasswordChangeSuccessBanner" xml:space="preserve"><value>Hasło domenowe zostało zmienione. Wykonaj poniższe kroki blokady i odblokowania Windows.</value></data>
+  <data name="PasswordChangeInvalidCurrent" xml:space="preserve"><value>Obecne hasło zostało odrzucone przez kontroler domeny (PM-PWD-001).</value></data>
+  <data name="PasswordChangePolicyRejected" xml:space="preserve"><value>Nowe hasło nie spełnia wymogów polityki haseł domeny (PM-PWD-002).</value></data>
+  <data name="PasswordChangeTooSoon" xml:space="preserve"><value>Hasło było niedawno zmieniane — polityka minimalnego wieku hasła blokuje kolejną zmianę (PM-PWD-002).</value></data>
+  <data name="PasswordChangeDomainUnavailable" xml:space="preserve"><value>Kontroler domeny jest nieosiągalny. Połącz się z siecią firmową lub VPN i spróbuj ponownie (PM-PWD-003).</value></data>
+  <data name="PasswordChangeAccountLocked" xml:space="preserve"><value>Konto jest zablokowane lub wyłączone. Skontaktuj się ze wsparciem IT (PM-PWD-004).</value></data>
+  <data name="PasswordChangeNotAuthorized" xml:space="preserve"><value>To konto nie ma uprawnień do zmiany hasła (PM-PWD-005).</value></data>
+
+  <data name="AboutTitle" xml:space="preserve"><value>O aplikacji PasswordMonitor</value></data>
+  <data name="AboutVersionFormat" xml:space="preserve"><value>Wersja {0} ({1})</value></data>
+  <data name="AboutChannelPreProd" xml:space="preserve"><value>Pre-PROD</value></data>
+  <data name="AboutChannelStable" xml:space="preserve"><value>Stabilna</value></data>
+  <data name="AboutUpdateUpToDate" xml:space="preserve"><value>PasswordMonitor jest aktualny.</value></data>
+  <data name="AboutUpdateChecking" xml:space="preserve"><value>Sprawdzanie podpisanych aktualizacji w GitHub Releases…</value></data>
+  <data name="AboutUpdateAvailableFormat" xml:space="preserve"><value>Dostępna jest zweryfikowana aktualizacja {0}.</value></data>
+  <data name="AboutUpdateCriticalFormat" xml:space="preserve"><value>Wymagana jest krytyczna zweryfikowana aktualizacja {0}.</value></data>
+  <data name="AboutUpdateErrorFormat" xml:space="preserve"><value>Sprawdzanie aktualizacji nie powiodło się ({0}). Sprawdź sieć/proxy i spróbuj ponownie.</value></data>
+  <data name="AboutOpenReleaseNotes" xml:space="preserve"><value>Informacje o wydaniu</value></data>
+</root>

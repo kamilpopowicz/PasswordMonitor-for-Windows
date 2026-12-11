@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+  x:Class="PasswordMonitor.Windows.App.Views.LogsWindow"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  Title="Diagnostic Logs">
+  <Grid
+    Background="{ThemeResource PMWindowCanvasBrush}"
+    Padding="{StaticResource PMWindowPadding}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Border
+      Grid.Row="0"
+      Background="{ThemeResource PMFieldBackgroundBrush}"
+      BorderBrush="{ThemeResource PMFieldStrokeBrush}"
+      BorderThickness="{StaticResource PMHairlineBorderThickness}"
+      CornerRadius="{StaticResource PMBadgeCornerRadius}"
+      Padding="{StaticResource PMCompactPadding}">
+      <TextBlock
+        x:Name="PrivacyBannerText"
+        Foreground="{ThemeResource PMTextSecondaryBrush}"
+        Style="{ThemeResource CaptionTextBlockStyle}"
+        TextWrapping="Wrap" />
+    </Border>
+
+    <StackPanel
+      Grid.Row="1"
+      Margin="0,12,0,12"
+      Spacing="{StaticResource PMTightSpacing}">
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMTightSpacing}">
+        <ComboBox x:Name="SeverityFilterBox" SelectionChanged="OnFilterChanged" />
+        <TextBox x:Name="SearchBox" Width="220" TextChanged="OnSearchTextChanged" />
+        <ComboBox x:Name="AutoRefreshBox" SelectionChanged="OnAutoRefreshChanged" />
+        <CheckBox x:Name="FollowLatestCheckBox" IsChecked="True" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMTightSpacing}">
+        <Button x:Name="RefreshButton" Click="OnRefreshClicked" />
+        <Button x:Name="ExplorerButton" Click="OnShowInExplorerClicked" />
+        <Button x:Name="ExportButton" Click="OnExportClicked" />
+        <Button x:Name="ClearButton" Click="OnClearClicked" />
+      </StackPanel>
+    </StackPanel>
+
+    <Border
+      Grid.Row="2"
+      Background="{ThemeResource PMPanelBackgroundBrush}"
+      BorderBrush="{ThemeResource PMPanelStrokeBrush}"
+      BorderThickness="{StaticResource PMHairlineBorderThickness}"
+      CornerRadius="{StaticResource PMPanelCornerRadius}"
+      Padding="{StaticResource PMCompactPadding}">
+      <ScrollViewer x:Name="LogsScrollViewer">
+        <TextBox
+          x:Name="LogsOutputTextBox"
+          IsReadOnly="True"
+          AcceptsReturn="True"
+          TextWrapping="NoWrap"
+          FontFamily="Cascadia Mono, Consolas"
+          Background="Transparent"
+          BorderThickness="0"
+          Foreground="{ThemeResource PMTextPrimaryBrush}" />
+      </ScrollViewer>
+    </Border>
+
+    <TextBlock
+      x:Name="StatusFooterText"
+      Grid.Row="3"
+      Margin="0,8,0,0"
+      Foreground="{ThemeResource PMTextMutedBrush}"
+      Style="{ThemeResource CaptionTextBlockStyle}" />
+  </Grid>
+</Window>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+  x:Class="PasswordMonitor.Windows.App.Views.AboutWindow"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  Title="About PasswordMonitor">
+  <Grid
+    Background="{ThemeResource PMWindowCanvasBrush}"
+    Padding="{StaticResource PMWindowPadding}">
+    <StackPanel Spacing="{StaticResource PMSectionSpacing}">
+      <Border
+        Background="{ThemeResource PMPanelBackgroundBrush}"
+        BorderBrush="{ThemeResource PMPanelStrokeBrush}"
+        BorderThickness="{StaticResource PMHairlineBorderThickness}"
+        CornerRadius="{StaticResource PMPanelCornerRadius}"
+        Padding="{StaticResource PMPanelPadding}">
+        <StackPanel Spacing="{StaticResource PMTightSpacing}">
+          <TextBlock
+            x:Name="ProductTitleText"
+            Style="{ThemeResource SubtitleTextBlockStyle}"
+            Foreground="{ThemeResource PMTextPrimaryBrush}" />
+          <TextBlock
+            x:Name="VersionText"
+            Foreground="{ThemeResource PMTextSecondaryBrush}" />
+          <TextBlock
+            x:Name="UpdateStatusText"
+            Foreground="{ThemeResource PMTextPrimaryBrush}"
+            TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMCardSpacing}">
+        <Button
+          x:Name="CheckForUpdatesButton"
+          Background="{ThemeResource PMAccentBrush}"
+          Foreground="{ThemeResource PMTextOnAccentBrush}"
+          Click="OnCheckForUpdatesClicked" />
+        <Button x:Name="OpenLogsButton" Click="OnOpenLogsClicked" />
+        <Button x:Name="ReleaseNotesButton" Click="OnOpenReleaseNotesClicked" />
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</Window>

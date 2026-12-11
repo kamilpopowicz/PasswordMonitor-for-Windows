@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+  x:Class="PasswordMonitor.Windows.App.Views.MainStatusWindow"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  Title="PasswordMonitor">
+  <Grid
+    Background="{ThemeResource PMWindowCanvasBrush}"
+    Padding="{StaticResource PMWindowPadding}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Border
+      Grid.Row="0"
+      Background="{ThemeResource PMPanelBackgroundBrush}"
+      BorderBrush="{ThemeResource PMPanelStrokeBrush}"
+      BorderThickness="{StaticResource PMHairlineBorderThickness}"
+      CornerRadius="{StaticResource PMPanelCornerRadius}"
+      Padding="{StaticResource PMPanelPadding}">
+      <StackPanel Spacing="{StaticResource PMCardSpacing}">
+        <TextBlock
+          x:Name="StatusHeadlineText"
+          Foreground="{ThemeResource PMTextSecondaryBrush}"
+          Style="{ThemeResource BodyStrongTextBlockStyle}" />
+
+        <TextBlock
+          x:Name="HeroCountdownText"
+          FontSize="{StaticResource PMHeroCountdownFontSize}"
+          FontWeight="SemiBold"
+          Foreground="{ThemeResource PMTextPrimaryBrush}" />
+
+        <TextBlock
+          x:Name="ExpirationDateText"
+          Foreground="{ThemeResource PMTextSecondaryBrush}"
+          TextWrapping="Wrap" />
+
+        <Border
+          x:Name="WeekendGuardBanner"
+          Visibility="Collapsed"
+          Background="{ThemeResource PMFieldBackgroundBrush}"
+          BorderBrush="{ThemeResource PMDangerBrush}"
+          BorderThickness="{StaticResource PMHairlineBorderThickness}"
+          CornerRadius="{StaticResource PMBadgeCornerRadius}"
+          Padding="{StaticResource PMCompactPadding}">
+          <TextBlock
+            x:Name="WeekendGuardText"
+            FontWeight="SemiBold"
+            Foreground="{ThemeResource PMDangerBrush}"
+            TextWrapping="Wrap" />
+        </Border>
+
+        <ProgressBar
+          x:Name="LifetimeProgressBar"
+          Minimum="0"
+          Maximum="100"
+          Foreground="{ThemeResource PMAccentBrush}"
+          Background="{ThemeResource PMProgressTrackBrush}" />
+
+        <TextBlock
+          x:Name="LastCheckedText"
+          Foreground="{ThemeResource PMTextMutedBrush}"
+          Style="{ThemeResource CaptionTextBlockStyle}" />
+      </StackPanel>
+    </Border>
+
+    <StackPanel
+      Grid.Row="1"
+      Margin="0,16,0,16"
+      Spacing="{StaticResource PMCardSpacing}">
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMTightSpacing}">
+        <Button
+          x:Name="CheckNowButton"
+          Click="OnCheckNowClicked"
+          Background="{ThemeResource PMAccentBrush}"
+          Foreground="{ThemeResource PMTextOnAccentBrush}" />
+        <Button
+          x:Name="ChangePasswordButton"
+          IsEnabled="False"
+          Click="OnChangePasswordClicked" />
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMTightSpacing}">
+        <Button x:Name="SettingsButton" Click="OnOpenSettingsClicked" />
+        <Button x:Name="LogsButton" Click="OnOpenLogsClicked" />
+      </StackPanel>
+    </StackPanel>
+
+    <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock
+        x:Name="VersionFooterText"
+        Grid.Column="0"
+        VerticalAlignment="Center"
+        Foreground="{ThemeResource PMTextMutedBrush}"
+        Style="{ThemeResource CaptionTextBlockStyle}" />
+      <Button
+        x:Name="AboutButton"
+        Grid.Column="1"
+        Margin="0,0,8,0"
+        Click="OnOpenAboutClicked" />
+      <Button
+        x:Name="QuitButton"
+        Grid.Column="2"
+        Click="OnQuitClicked" />
+    </Grid>
+  </Grid>
+</Window>
