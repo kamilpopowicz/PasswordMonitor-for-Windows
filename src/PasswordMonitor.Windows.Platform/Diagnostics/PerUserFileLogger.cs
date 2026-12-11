@@ -119,13 +119,13 @@ public sealed class PerUserFileLogger : ILogService, IDisposable
     {
         WithFileLock(() =>
         {
-            if (!Directory.Exists(LogDirectoryPath))
+            if (!System.IO.Directory.Exists(LogDirectoryPath))
             {
                 return;
             }
 
             UserAclHelper.RejectReparsePoint(LogDirectoryPath);
-            foreach (string file in Directory.EnumerateFiles(LogDirectoryPath, "passwordmonitor.log*"))
+            foreach (string file in System.IO.Directory.EnumerateFiles(LogDirectoryPath, "passwordmonitor.log*"))
             {
                 UserAclHelper.RejectReparsePoint(file);
                 File.Delete(file);
@@ -142,7 +142,7 @@ public sealed class PerUserFileLogger : ILogService, IDisposable
             string? dir = Path.GetDirectoryName(destinationFilePath);
             if (!string.IsNullOrWhiteSpace(dir))
             {
-                Directory.CreateDirectory(dir);
+                System.IO.Directory.CreateDirectory(dir);
             }
 
             var sb = new StringBuilder();

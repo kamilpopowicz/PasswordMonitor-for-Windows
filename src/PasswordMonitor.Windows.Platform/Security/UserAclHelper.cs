@@ -17,13 +17,13 @@ public static class UserAclHelper
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directoryPath);
 
-        if (Directory.Exists(directoryPath))
+        if (System.IO.Directory.Exists(directoryPath))
         {
             RejectReparsePoint(directoryPath);
         }
         else
         {
-            Directory.CreateDirectory(directoryPath);
+            System.IO.Directory.CreateDirectory(directoryPath);
         }
 
         using WindowsIdentity identity = WindowsIdentity.GetCurrent();
@@ -79,7 +79,7 @@ public static class UserAclHelper
 
     public static void RejectReparsePoint(string path)
     {
-        if (!File.Exists(path) && !Directory.Exists(path))
+        if (!File.Exists(path) && !System.IO.Directory.Exists(path))
         {
             return;
         }

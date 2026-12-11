@@ -40,7 +40,7 @@ public sealed class LocalDataCleanupService
             _startupRegistration?.SetEnabled(false);
         }
 
-        if (!Directory.Exists(_appDataRoot))
+        if (!System.IO.Directory.Exists(_appDataRoot))
         {
             return;
         }
@@ -56,10 +56,10 @@ public sealed class LocalDataCleanupService
                 throw new UnauthorizedAccessException("Refusing to delete path outside PasswordMonitor app data root.");
             }
 
-            if (Directory.Exists(fullPath))
+            if (System.IO.Directory.Exists(fullPath))
             {
                 UserAclHelper.RejectReparsePoint(fullPath);
-                Directory.Delete(fullPath, recursive: true);
+                System.IO.Directory.Delete(fullPath, recursive: true);
             }
         }
     }
