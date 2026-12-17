@@ -1,6 +1,6 @@
 # Windows Product Baseline
 
-Reference macOS baseline: [PasswordMonitor](https://github.com/kamilpopowicz/PasswordMonitor) `v1.13.0` + `feat/daily-update-check-cooldown` (24-hour background update check cooldown).
+Reference macOS baseline: [PasswordMonitor](https://github.com/kamilpopowicz/PasswordMonitor) `v1.13.0` + `feat/daily-update-check-cooldown` (24-hour background update check cooldown) + `feature/workday-holiday-alerts` (offline workday & holiday warning shift) + `feature/issue-21-faq-troubleshooting` (in-app FAQ & contextual troubleshooting).
 
 ## Versioning & Release Strategy
 
@@ -25,7 +25,7 @@ Reference macOS baseline: [PasswordMonitor](https://github.com/kamilpopowicz/Pas
    - Per-user login startup, wake/unlock handling, and single-owner background scheduler without admin rights (#9).
    - Windows App Notifications (toasts), 3h snooze, Quiet Hours (`18:01`–`05:59`), `checkNow` vs `scheduledTime` semantics, and duplicate suppression (#8).
    - Dedicated **Modal Expiration Alert Window** with strict two-line countdown (`days` + live `HH:mm:ss`), Weekend Guard highlight, and Windows post-change guidance card (#35).
-   - About window, single centralized update status panel, and subtle in-app update badges (#18).
+   - About window, single centralized update status panel, subtle in-app update badges (#18), and dedicated Windows-native **Help & Troubleshooting Center** (`F1`, tray, main status, password change banner, about update error) with 17 offline FAQ topics, diacritic-insensitive EN/PL search, copyable safe diagnostic commands (`nltest`, `dsregcmd`), and deep links to Windows Settings (`ms-settings:*`).
 5. **M4 (`v0.4.0`) — Domain Password Change & Post-Change SSO Guidance**
    - Advisory password strength analyzer (#13).
    - In-app domain password change with pre-flight DC check, `PM-PWD-001`..`PM-PWD-010` diagnostic codes, policy failure breakdown (including recent-change context), and persistent result panels (#11).

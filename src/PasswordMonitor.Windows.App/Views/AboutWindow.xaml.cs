@@ -3,6 +3,7 @@ using System.Reflection;
 using Microsoft.UI.Xaml;
 using PasswordMonitor.Windows.App.Services;
 using PasswordMonitor.Windows.Core;
+using PasswordMonitor.Windows.Core.Help;
 using PasswordMonitor.Windows.Core.State;
 
 namespace PasswordMonitor.Windows.App.Views;
@@ -14,16 +15,20 @@ public sealed partial class AboutWindow : Window
     private readonly LocalizationService _localization;
     private readonly Func<Task> _onCheckUpdates;
     private readonly Action _onOpenLogs;
+    private readonly Action<TroubleshootingDestination> _onOpenHelp;
     private string _releaseNotesUrl = DefaultReleaseNotesUrl;
+    private string? _lastErrorCode;
 
     public AboutWindow(
         LocalizationService localization,
         Func<Task> onCheckUpdates,
-        Action onOpenLogs)
+        Action onOpenLogs,
+        Action<TroubleshootingDestination> onOpenHelp)
     {
         _localization = localization;
         _onCheckUpdates = onCheckUpdates;
         _onOpenLogs = onOpenLogs;
+        _onOpenHelp = onOpenHelp;
 
         InitializeComponent();
         ApplyLocalizedLabels();
@@ -32,6 +37,7 @@ public sealed partial class AboutWindow : Window
 
     public void RenderUpdateState(UpdateBannerState bannerState, string? version, string? errorCode, string? releaseNotesUrl = null)
     {
+        _lastErrorCode = bannerState == UpdateBannerState.BackgroundError ? errorCode : null;
         if (!string.IsNullOrWhiteSpace(releaseNotesUrl))
         {
             _releaseNotesUrl = releaseNotesUrl;
@@ -65,6 +71,7 @@ public sealed partial class AboutWindow : Window
         VersionText.Text = _localization.Format("AboutVersionFormat", version, channelText);
         CheckForUpdatesButton.Content = _localization.GetString("SettingsCheckForUpdates");
         OpenLogsButton.Content = _localization.GetString("ActionLogs");
+        OpenHelpButton.Content = _localization.GetString("ActionHelp");
         ReleaseNotesButton.Content = _localization.GetString("AboutOpenReleaseNotes");
     }
 
@@ -75,6 +82,14 @@ public sealed partial class AboutWindow : Window
     }
 
     private void OnOpenLogsClicked(object sender, RoutedEventArgs e) => _onOpenLogs();
+
+    private void OnOpenHelpClicked(object sender, RoutedEventArgs e)
+    {
+        TroubleshootingDestination dest = !string.IsNullOrWhiteSpace(_lastErrorCode)
+            ? TroubleshootingClassifier.DestinationForUpdateError(_lastErrorCode)
+            : TroubleshootingDestination.GeneralFaq;
+        _onOpenHelp(dest);
+    }
 
     private void OnOpenReleaseNotesClicked(object sender, RoutedEventArgs e)
     {

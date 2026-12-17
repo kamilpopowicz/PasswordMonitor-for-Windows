@@ -4,6 +4,7 @@ using PasswordMonitor.Windows.App.Shell;
 using PasswordMonitor.Windows.App.Views;
 using PasswordMonitor.Windows.Core.Diagnostics;
 using PasswordMonitor.Windows.Core.Directory;
+using PasswordMonitor.Windows.Core.Help;
 using PasswordMonitor.Windows.Core.Notifications;
 using PasswordMonitor.Windows.Core.PasswordChange;
 using PasswordMonitor.Windows.Core.Settings;
@@ -31,6 +32,7 @@ public partial class App : Application
     private IPasswordChangeService? _passwordChangeService;
     private LocalizationService? _localization;
     private ThemeService? _themeService;
+    private HelpRouter? _helpRouter;
     private WindowCoordinator? _windowCoordinator;
     private TrayIconController? _trayController;
     private MainStatusWindow? _mainWindow;
@@ -77,6 +79,8 @@ public partial class App : Application
         _themeService = new ThemeService();
         _themeService.ApplyTheme(ParseThemeMode(_settings.ThemeMode), []);
         _windowCoordinator = new WindowCoordinator(_themeService);
+        _helpRouter = new HelpRouter();
+        _helpRouter.NavigationRequested += (_, destination) => OpenHelpWindow(destination);
 
         _logger.Log(
             LogSeverity.Info,
@@ -93,6 +97,7 @@ public partial class App : Application
                 OpenPasswordChange: OpenPasswordChangeWindow,
                 OpenSettings: OpenSettingsWindow,
                 OpenLogs: OpenLogsWindow,
+                OpenHelp: () => _helpRouter?.OpenGeneralFaq(),
                 OpenAbout: OpenAboutWindow,
                 QuitApp: QuitApplication));
         _trayController.Initialize(_localization.GetString("AppTitle"));
@@ -120,6 +125,7 @@ public partial class App : Application
                     OpenPasswordChangeWindow,
                     OpenSettingsWindow,
                     OpenLogsWindow,
+                    dest => _helpRouter?.Open(dest),
                     OpenAboutWindow,
                     QuitApplication);
                 return _mainWindow;
@@ -182,7 +188,8 @@ public partial class App : Application
                 _passwordChangeService,
                 _localization,
                 () => _lastPasswordSetUtc,
-                () => RefreshPasswordStatusAsync(NotificationCheckReason.Automatic)));
+                () => RefreshPasswordStatusAsync(NotificationCheckReason.Automatic),
+                topic => _helpRouter?.Open(topic)));
     }
 
     private void OpenAboutWindow()
@@ -203,9 +210,33 @@ public partial class App : Application
                         _aboutWindow?.RenderUpdateState(UpdateBannerState.UpToDate, null, null);
                         return Task.CompletedTask;
                     },
-                    OpenLogsWindow);
+                    OpenLogsWindow,
+                    dest => _helpRouter?.Open(dest));
                 return _aboutWindow;
             });
+    }
+
+    private void OpenHelpWindow(TroubleshootingDestination destination)
+    {
+        if (_windowCoordinator is null || _localization is null || _helpRouter is null)
+        {
+            return;
+        }
+
+        Window win = _windowCoordinator.ShowOrActivate(
+            AppWindowKind.HelpCenter,
+            () => new HelpCenterWindow(
+                _localization,
+                _helpRouter,
+                new HelpQuickActionHandlers(
+                    OpenAppSettings: OpenSettingsWindow,
+                    OpenLogs: OpenLogsWindow,
+                    CheckPasswordNow: () => _ = RefreshPasswordStatusAsync(NotificationCheckReason.CheckNow))));
+
+        if (win is HelpCenterWindow help)
+        {
+            help.NavigateTo(destination);
+        }
     }
 
     private void OpenTestExpirationAlert()

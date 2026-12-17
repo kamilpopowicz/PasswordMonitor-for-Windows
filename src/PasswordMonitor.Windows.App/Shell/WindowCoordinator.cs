@@ -12,7 +12,8 @@ public enum AppWindowKind
     Settings,
     About,
     PasswordChange,
-    ExpirationAlert
+    ExpirationAlert,
+    HelpCenter
 }
 
 public sealed class WindowCoordinator

@@ -9,6 +9,7 @@ public sealed record TrayMenuCallbacks(
     Action OpenPasswordChange,
     Action OpenSettings,
     Action OpenLogs,
+    Action OpenHelp,
     Action OpenAbout,
     Action QuitApp);
 
@@ -41,6 +42,7 @@ public sealed class TrayIconController : IDisposable
     private const uint CmdSettings = 1004;
     private const uint CmdLogs = 1005;
     private const uint CmdAbout = 1006;
+    private const uint CmdHelp = 1007;
     private const uint CmdQuit = 1099;
 
     private readonly LocalizationService _localization;
@@ -179,6 +181,7 @@ public sealed class TrayIconController : IDisposable
             _ = AppendMenuW(menu, MfSeparator, 0, null);
             _ = AppendMenuW(menu, MfString, CmdSettings, _localization.GetString("ActionSettings"));
             _ = AppendMenuW(menu, MfString, CmdLogs, _localization.GetString("ActionLogs"));
+            _ = AppendMenuW(menu, MfString, CmdHelp, _localization.GetString("ActionHelp"));
             _ = AppendMenuW(menu, MfString, CmdAbout, _localization.GetString("ActionAbout"));
             _ = AppendMenuW(menu, MfSeparator, 0, null);
             _ = AppendMenuW(menu, MfString, CmdQuit, _localization.GetString("ActionQuit"));
@@ -206,6 +209,7 @@ public sealed class TrayIconController : IDisposable
             case CmdChangePassword: _callbacks.OpenPasswordChange(); break;
             case CmdSettings: _callbacks.OpenSettings(); break;
             case CmdLogs: _callbacks.OpenLogs(); break;
+            case CmdHelp: _callbacks.OpenHelp(); break;
             case CmdAbout: _callbacks.OpenAbout(); break;
             case CmdQuit: _callbacks.QuitApp(); break;
         }

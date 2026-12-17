@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using PasswordMonitor.Windows.App.Services;
+using PasswordMonitor.Windows.Core.Help;
 using PasswordMonitor.Windows.Core.PasswordChange;
 
 namespace PasswordMonitor.Windows.App.Views;
@@ -10,18 +11,22 @@ public sealed partial class PasswordChangeWindow : Window
     private readonly LocalizationService _localization;
     private readonly Func<DateTimeOffset?> _getLastPasswordSetUtc;
     private readonly Func<Task> _onSuccessRefresh;
+    private readonly Action<TroubleshootingTopicId> _onOpenHelpTopic;
+    private TroubleshootingTopicId? _lastHelpTopic;
     private bool _isSubmitting;
 
     public PasswordChangeWindow(
         IPasswordChangeService passwordChangeService,
         LocalizationService localization,
         Func<DateTimeOffset?> getLastPasswordSetUtc,
-        Func<Task> onSuccessRefresh)
+        Func<Task> onSuccessRefresh,
+        Action<TroubleshootingTopicId> onOpenHelpTopic)
     {
         _passwordChangeService = passwordChangeService;
         _localization = localization;
         _getLastPasswordSetUtc = getLastPasswordSetUtc;
         _onSuccessRefresh = onSuccessRefresh;
+        _onOpenHelpTopic = onOpenHelpTopic;
 
         InitializeComponent();
         ApplyLocalizedLabels();
@@ -36,6 +41,7 @@ public sealed partial class PasswordChangeWindow : Window
         AdvisoryNoteText.Text = _localization.GetString("PasswordStrengthAdvisoryNote");
         MismatchErrorText.Text = _localization.GetString("PasswordMismatchError");
         PostChangeGuidanceText.Text = _localization.GetString("PostChangeGuidanceBody");
+        ContextualHelpButton.Content = _localization.GetString("ActionHelp");
         SubmitButton.Content = _localization.GetString("ActionChangePassword");
         CloseButton.Content = _localization.GetString("ActionClose");
         UpdateStrengthAndValidation();
@@ -92,6 +98,8 @@ public sealed partial class PasswordChangeWindow : Window
                 .ConfigureAwait(true);
 
             ResultBanner.Visibility = Visibility.Visible;
+            _lastHelpTopic = TroubleshootingClassifier.TopicForPasswordChange(result.Outcome);
+            ContextualHelpButton.Visibility = Visibility.Visible;
             if (result.Succeeded)
             {
                 CurrentPasswordBox.Password = string.Empty;
@@ -125,6 +133,14 @@ public sealed partial class PasswordChangeWindow : Window
         PasswordChangeOutcome.NotAuthorized => _localization.GetString("PasswordChangeNotAuthorized"),
         _ => _localization.GetString("PasswordChangePolicyRejected")
     };
+
+    private void OnContextualHelpClicked(object sender, RoutedEventArgs e)
+    {
+        if (_lastHelpTopic.HasValue)
+        {
+            _onOpenHelpTopic(_lastHelpTopic.Value);
+        }
+    }
 
     private void OnCloseClicked(object sender, RoutedEventArgs e)
     {
