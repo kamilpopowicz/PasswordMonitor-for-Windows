@@ -75,6 +75,14 @@
   <data name="SettingsThemeDark" xml:space="preserve"><value>Summer Night (Ciemny)</value></data>
   <data name="SettingsLaunchAtLogin" xml:space="preserve"><value>Uruchamiaj automatycznie po zalogowaniu do Windows</value></data>
   <data name="SettingsWarningThresholdLabel" xml:space="preserve"><value>Próg ostrzegania (dni)</value></data>
+  <data name="SettingsWorkdayShiftToggle" xml:space="preserve"><value>Uwzględniaj weekendy i święta</value></data>
+  <data name="SettingsWorkdayShiftSubtitle" xml:space="preserve"><value>Powiadom wcześniej, jeśli pierwszy dzień przypomnienia wypada w weekend lub święto.</value></data>
+  <data name="SettingsWorkdayCustomOptions" xml:space="preserve"><value>Własne ustawienia świąt i bufora</value></data>
+  <data name="SettingsWorkdayRegionLabel" xml:space="preserve"><value>Kalendarz świąt</value></data>
+  <data name="SettingsWorkdayRegionAuto" xml:space="preserve"><value>Automatyczny</value></data>
+  <data name="SettingsWorkdayRegionWeekendsOnly" xml:space="preserve"><value>Tylko weekendy</value></data>
+  <data name="SettingsWorkdayExtraBufferLabel" xml:space="preserve"><value>Dodatkowy zapas (dni robocze)</value></data>
+  <data name="SettingsWorkdayExtraBufferFootnote" xml:space="preserve"><value>Gdy pierwszy dzień przypomnienia wypada w weekend lub święto, przesuwa się na ostatni dzień roboczy przed nim plus ten zapas dni roboczych.</value></data>
   <data name="SettingsNotificationTimeLabel" xml:space="preserve"><value>Godzina codziennego powiadomienia (HH:mm)</value></data>
   <data name="SettingsQuietHoursStartLabel" xml:space="preserve"><value>Początek godzin ciszy (HH:mm)</value></data>
   <data name="SettingsQuietHoursEndLabel" xml:space="preserve"><value>Koniec godzin ciszy (HH:mm)</value></data>

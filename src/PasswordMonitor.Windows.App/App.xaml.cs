@@ -39,6 +39,7 @@ public partial class App : Application
     private AppSettings _settings = AppSettings.Defaults;
     private NotificationPersistedState _notificationState = new();
     private AppSemanticState? _currentState;
+    private CoordinatedStatusResult? _lastStatusResult;
     private DateTimeOffset? _lastPasswordSetUtc;
 
     public App()
@@ -80,7 +81,7 @@ public partial class App : Application
         _logger.Log(
             LogSeverity.Info,
             "Settings",
-            $"Settings loaded at launch: threshold={_settings.WarningThresholdDays}d, notify={_settings.NotificationTime}, quiet={_settings.QuietHoursStart}-{_settings.QuietHoursEnd}, autoUpdate={_settings.AutomaticUpdateChecks}.");
+            $"Settings loaded at launch: threshold={_settings.WarningThresholdDays}d, workdayShift={_settings.WorkdayShiftEnabled}, holidayRegion={_settings.WorkdayHolidayRegion}, workdayBuffer={_settings.WorkdayExtraBuffer}, notify={_settings.NotificationTime}, quiet={_settings.QuietHoursStart}-{_settings.QuietHoursEnd}, autoUpdate={_settings.AutomaticUpdateChecks}.");
 
         OpenMainStatusWindow();
 
@@ -247,6 +248,22 @@ public partial class App : Application
         {
             _themeService.ApplyTheme(ParseThemeMode(updated.ThemeMode), _windowCoordinator.OpenWindows);
         }
+
+        if (_lastStatusResult is not null)
+        {
+            UpdateAndRender(new AppStateInput(
+                IdentityMode: _lastStatusResult.IdentityMode,
+                IsChecking: false,
+                DomainReachabilityConfirmed: _lastStatusResult.DomainReachabilityConfirmed,
+                Snapshot: _lastStatusResult.Snapshot,
+                WarningThresholdDays: _settings.WarningThresholdDays,
+                UpdateBanner: UpdateBannerState.None,
+                AvailableUpdateVersion: null,
+                DiagnosticCode: _lastStatusResult.DiagnosticCode,
+                IsFatalError: false,
+                ReferenceUtc: DateTimeOffset.UtcNow,
+                WorkdayConfig: _settings.ToWorkdayAlertConfig()));
+        }
     }
 
     private void DeleteAllLocalData()
@@ -274,12 +291,14 @@ public partial class App : Application
             AvailableUpdateVersion: null,
             DiagnosticCode: null,
             IsFatalError: false,
-            ReferenceUtc: DateTimeOffset.UtcNow));
+            ReferenceUtc: DateTimeOffset.UtcNow,
+            WorkdayConfig: _settings.ToWorkdayAlertConfig()));
 
         CoordinatedStatusResult result = await _directoryCoordinator
             .RefreshAsync(_settings.MaxPasswordAgeDays)
             .ConfigureAwait(true);
 
+        _lastStatusResult = result;
         _lastPasswordSetUtc = result.Snapshot?.LastSetUtc;
 
         UpdateAndRender(new AppStateInput(
@@ -292,7 +311,8 @@ public partial class App : Application
             AvailableUpdateVersion: null,
             DiagnosticCode: result.DiagnosticCode,
             IsFatalError: false,
-            ReferenceUtc: DateTimeOffset.UtcNow));
+            ReferenceUtc: DateTimeOffset.UtcNow,
+            WorkdayConfig: _settings.ToWorkdayAlertConfig()));
 
         NotificationDecisionResult decision = NotificationDecisionEngine.Evaluate(new NotificationDecisionInput(
             Reason: reason,

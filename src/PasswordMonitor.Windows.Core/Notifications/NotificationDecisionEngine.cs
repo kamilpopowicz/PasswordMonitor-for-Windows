@@ -1,3 +1,4 @@
+using System.Globalization;
 using PasswordMonitor.Windows.Core.Domain;
 using PasswordMonitor.Windows.Core.Settings;
 
@@ -40,7 +41,8 @@ public sealed record NotificationDecisionInput(
     bool IsAppWindowFocused,
     bool IsCriticalUpdateBlocking,
     string? ScheduledSlotKey = null,
-    TimeZoneInfo? TimeZone = null);
+    TimeZoneInfo? TimeZone = null,
+    CultureInfo? Culture = null);
 
 public sealed record NotificationDecisionResult(
     bool ShouldNotify,
@@ -51,6 +53,24 @@ public static class NotificationDecisionEngine
 {
     public static readonly TimeSpan DefaultSnoozeDuration = TimeSpan.FromHours(3);
     public static readonly TimeSpan DuplicateGuardWindow = TimeSpan.FromMinutes(2);
+
+    public static bool IsWithinWarningThreshold(
+        DateTimeOffset nowUtc,
+        DateTimeOffset expirationUtc,
+        int thresholdDays,
+        WorkdayAlertConfig? workdayConfig = null,
+        TimeZoneInfo? timeZone = null,
+        CultureInfo? culture = null)
+    {
+        int daysRemaining = PasswordExpirationMath.DaysRemaining(expirationUtc, nowUtc, timeZone);
+        int effectiveThreshold = PasswordExpirationMath.EffectiveWarningThreshold(
+            expirationUtc,
+            thresholdDays,
+            workdayConfig,
+            timeZone,
+            culture);
+        return daysRemaining <= effectiveThreshold;
+    }
 
     public static bool IsWithinQuietHours(TimeOnly currentLocalTime, string quietStartRaw, string quietEndRaw)
     {
@@ -99,8 +119,13 @@ public static class NotificationDecisionEngine
         DateOnly localToday = DateOnly.FromDateTime(localNow);
         TimeOnly localTime = TimeOnly.FromDateTime(localNow);
 
-        int daysRemaining = PasswordExpirationMath.DaysRemaining(input.ExpirationUtc.Value, input.NowUtc, tz);
-        if (daysRemaining > Math.Max(1, input.Settings.WarningThresholdDays))
+        if (!IsWithinWarningThreshold(
+            input.NowUtc,
+            input.ExpirationUtc.Value,
+            input.Settings.WarningThresholdDays,
+            input.Settings.ToWorkdayAlertConfig(),
+            tz,
+            input.Culture))
         {
             return new NotificationDecisionResult(false, NotificationSuppressionReason.AboveWarningThreshold, input.State);
         }

@@ -1,3 +1,6 @@
+using System.Text.Json.Serialization;
+using PasswordMonitor.Windows.Core.Domain;
+
 namespace PasswordMonitor.Windows.Core.Settings;
 
 public sealed record AppSettings(
@@ -11,9 +14,24 @@ public sealed record AppSettings(
     string AppLanguage = "system",
     string ThemeMode = "auto",
     bool MinimalLogging = true,
-    bool AutomaticUpdateChecks = true)
+    bool AutomaticUpdateChecks = true,
+    [property: JsonPropertyName(WorkdayAlertConfig.EnabledKey)] bool WorkdayShiftEnabled = WorkdayAlertConfig.DefaultEnabled,
+    [property: JsonPropertyName(WorkdayAlertConfig.RegionKey)] string WorkdayHolidayRegion = "auto",
+    [property: JsonPropertyName(WorkdayAlertConfig.ExtraBufferKey)] int WorkdayExtraBuffer = WorkdayAlertConfig.DefaultExtraWorkdayBuffer)
 {
     public static AppSettings Defaults { get; } = new();
+
+    public WorkdayAlertConfig ToWorkdayAlertConfig()
+    {
+        HolidayRegion parsedRegion = HolidayCalendarProvider.TryParseRegion(WorkdayHolidayRegion, out HolidayRegion r)
+            ? r
+            : WorkdayAlertConfig.DefaultRegion;
+
+        return new WorkdayAlertConfig(
+            isEnabled: WorkdayShiftEnabled,
+            region: parsedRegion,
+            extraWorkdayBuffer: WorkdayExtraBuffer);
+    }
 }
 
 public interface ISettingsStore

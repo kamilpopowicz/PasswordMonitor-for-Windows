@@ -75,6 +75,14 @@
   <data name="SettingsThemeDark" xml:space="preserve"><value>Summer Night (Dark)</value></data>
   <data name="SettingsLaunchAtLogin" xml:space="preserve"><value>Start automatically when signing in to Windows</value></data>
   <data name="SettingsWarningThresholdLabel" xml:space="preserve"><value>Warning threshold (days)</value></data>
+  <data name="SettingsWorkdayShiftToggle" xml:space="preserve"><value>Account for weekends and holidays</value></data>
+  <data name="SettingsWorkdayShiftSubtitle" xml:space="preserve"><value>Notify earlier if the first reminder day falls on a weekend or public holiday.</value></data>
+  <data name="SettingsWorkdayCustomOptions" xml:space="preserve"><value>Custom holiday and buffer settings</value></data>
+  <data name="SettingsWorkdayRegionLabel" xml:space="preserve"><value>Holiday calendar</value></data>
+  <data name="SettingsWorkdayRegionAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="SettingsWorkdayRegionWeekendsOnly" xml:space="preserve"><value>Weekends only</value></data>
+  <data name="SettingsWorkdayExtraBufferLabel" xml:space="preserve"><value>Extra workday buffer</value></data>
+  <data name="SettingsWorkdayExtraBufferFootnote" xml:space="preserve"><value>When the first reminder day falls on a weekend or public holiday, it shifts to the last working day before it plus this extra workday buffer.</value></data>
   <data name="SettingsNotificationTimeLabel" xml:space="preserve"><value>Daily notification time (HH:mm)</value></data>
   <data name="SettingsQuietHoursStartLabel" xml:space="preserve"><value>Quiet hours start (HH:mm)</value></data>
   <data name="SettingsQuietHoursEndLabel" xml:space="preserve"><value>Quiet hours end (HH:mm)</value></data>

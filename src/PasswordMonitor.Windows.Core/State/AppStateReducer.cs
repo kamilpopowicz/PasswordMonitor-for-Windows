@@ -1,3 +1,4 @@
+using System.Globalization;
 using PasswordMonitor.Windows.Core.Domain;
 
 namespace PasswordMonitor.Windows.Core.State;
@@ -13,7 +14,9 @@ public sealed record AppStateInput(
     string? DiagnosticCode,
     bool IsFatalError,
     DateTimeOffset ReferenceUtc,
-    TimeZoneInfo? TimeZone = null);
+    TimeZoneInfo? TimeZone = null,
+    WorkdayAlertConfig? WorkdayConfig = null,
+    CultureInfo? Culture = null);
 
 public static class AppStateReducer
 {
@@ -182,7 +185,13 @@ public static class AppStateReducer
         double? progress = input.Snapshot.LastSetUtc.HasValue
             ? PasswordExpirationMath.RemainingProgress(input.Snapshot.LastSetUtc.Value, exp, input.ReferenceUtc)
             : null;
-        PasswordStatusSeverity severity = PasswordExpirationMath.StatusSeverity(days, input.WarningThresholdDays);
+        PasswordStatusSeverity severity = PasswordExpirationMath.StatusSeverity(
+            exp,
+            input.ReferenceUtc,
+            input.WarningThresholdDays,
+            input.WorkdayConfig ?? WorkdayAlertConfig.Defaults,
+            input.TimeZone,
+            input.Culture);
 
         AppStatusKind kind;
         if (input.Snapshot.Source == PasswordDataSource.OfflineCache)

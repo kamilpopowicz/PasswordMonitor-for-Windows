@@ -15,7 +15,7 @@ Reference macOS baseline: [PasswordMonitor](https://github.com/kamilpopowicz/Pas
 2. **M1 (`v0.1.0`) — UX Foundation & Design System**
    - Windows UX architecture (#34), semantic UX state model (#25), UI copy guidelines (#31), refined **Summer Night (dark) / Clear Sky (light)** theme tokens + High Contrast + Theme Guard CI (#17), and EN/PL localization + Localization Guard CI (#16).
 3. **M2 (`v0.2.0`) — Core Status Vertical Slice**
-   - Pure C# expiration math + **Weekend Guard** (Fri 16:00 – Mon 08:00:00) + `remainingProgress` + `days`/`hours`/`minutes` + `PasswordStatusSeverity` (#5).
+   - Pure C# expiration math + **Weekend Guard** (Fri 16:00 – Mon 08:00:00) + offline **Workday & Holiday Warning Shift** (`HolidayCalendarProvider` for PL/US/GB/DE/CZ/SK/HU/Auto/WeekendsOnly + `EffectiveWarningThreshold` with 0–5 workday buffer) + `remainingProgress` + `days`/`hours`/`minutes` + `PasswordStatusSeverity` (#5).
    - Native Windows AD `pwdLastSet` / `msDS-UserPasswordExpiryTimeComputed` / `userAccountControl` read with 30s timeout and in-flight deduplication (#6).
    - Versioned per-user offline cache with owner-only ACLs (#7).
    - WinUI 3 shell, system tray icon, per-user single instance, foreground activation (#4).
