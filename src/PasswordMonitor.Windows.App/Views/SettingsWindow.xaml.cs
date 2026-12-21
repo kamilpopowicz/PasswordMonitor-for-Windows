@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using PasswordMonitor.Windows.App.Services;
 using PasswordMonitor.Windows.Core.Domain;
+using PasswordMonitor.Windows.Core.Help;
 using PasswordMonitor.Windows.Core.Settings;
 using Windows.System;
 
@@ -14,6 +15,7 @@ public sealed partial class SettingsWindow : Window
     private readonly Action _onTestNotification;
     private readonly Action _onOpenAboutUpdates;
     private readonly Action _onDeleteLocalData;
+    private readonly Action<TroubleshootingDestination> _onOpenHelp;
     private AppSettings _workingSettings;
 
     public SettingsWindow(
@@ -23,7 +25,8 @@ public sealed partial class SettingsWindow : Window
         Action<AppSettings> onSave,
         Action onTestNotification,
         Action onOpenAboutUpdates,
-        Action onDeleteLocalData)
+        Action onDeleteLocalData,
+        Action<TroubleshootingDestination> onOpenHelp)
     {
         _workingSettings = initialSettings;
         _localization = localization;
@@ -31,6 +34,7 @@ public sealed partial class SettingsWindow : Window
         _onTestNotification = onTestNotification;
         _onOpenAboutUpdates = onOpenAboutUpdates;
         _onDeleteLocalData = onDeleteLocalData;
+        _onOpenHelp = onOpenHelp;
 
         InitializeComponent();
         ApplyLocalizedLabels(domainSummary);
@@ -46,6 +50,7 @@ public sealed partial class SettingsWindow : Window
         NotificationsTabButton.Content = _localization.GetString("SettingsTabNotifications");
         DirectoryTabButton.Content = _localization.GetString("SettingsTabDirectory");
         AdvancedTabButton.Content = _localization.GetString("SettingsTabAdvanced");
+        HelpTabLabel.Text = _localization.GetString("SettingsTabHelp");
 
         LanguageLabel.Text = _localization.GetString("SettingsLanguageLabel");
         ThemeLabel.Text = _localization.GetString("SettingsThemeLabel");
@@ -89,6 +94,12 @@ public sealed partial class SettingsWindow : Window
         CheckUpdatesButton.Content = _localization.GetString("SettingsCheckForUpdates");
         ResetDefaultsButton.Content = _localization.GetString("SettingsResetDefaults");
         DeleteLocalDataButton.Content = _localization.GetString("SettingsDeleteLocalData");
+        HelpPanelTitle.Text = _localization.GetString("SettingsHelpHeading");
+        HelpPanelDescription.Text = _localization.GetString("SettingsHelpDescription");
+        OpenHelpCenterButton.Content = _localization.GetString("SettingsHelpOpenCenter");
+        OpenNotificationsHelpButton.Content = _localization.GetString("SettingsHelpNotificationsGuide");
+        OpenWorkdayHelpButton.Content = _localization.GetString("SettingsHelpWorkdayGuide");
+        OpenLogsHelpButton.Content = _localization.GetString("SettingsHelpLogsGuide");
         SaveButton.Content = _localization.GetString("ActionSave");
     }
 
@@ -167,6 +178,7 @@ public sealed partial class SettingsWindow : Window
         NotificationsPanel.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
         DirectoryPanel.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
         AdvancedPanel.Visibility = index == 3 ? Visibility.Visible : Visibility.Collapsed;
+        HelpPanel.Visibility = index == 4 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void WireTabShortcuts()
@@ -176,7 +188,7 @@ public sealed partial class SettingsWindow : Window
             return;
         }
 
-        VirtualKey[] keys = [VirtualKey.Number1, VirtualKey.Number2, VirtualKey.Number3, VirtualKey.Number4];
+        VirtualKey[] keys = [VirtualKey.Number1, VirtualKey.Number2, VirtualKey.Number3, VirtualKey.Number4, VirtualKey.Number5];
         for (int i = 0; i < keys.Length; i++)
         {
             int tabIndex = i;
@@ -188,12 +200,33 @@ public sealed partial class SettingsWindow : Window
             };
             root.KeyboardAccelerators.Add(acc);
         }
+
+        var helpShortcut = new KeyboardAccelerator { Key = VirtualKey.F1 };
+        helpShortcut.Invoked += (_, args) =>
+        {
+            args.Handled = true;
+            _onOpenHelp(TroubleshootingDestination.GeneralFaq);
+        };
+        root.KeyboardAccelerators.Add(helpShortcut);
     }
 
     private void OnGeneralTabClicked(object sender, RoutedEventArgs e) => SelectTab(0);
     private void OnNotificationsTabClicked(object sender, RoutedEventArgs e) => SelectTab(1);
     private void OnDirectoryTabClicked(object sender, RoutedEventArgs e) => SelectTab(2);
     private void OnAdvancedTabClicked(object sender, RoutedEventArgs e) => SelectTab(3);
+    private void OnHelpTabClicked(object sender, RoutedEventArgs e) => SelectTab(4);
+
+    private void OnOpenHelpCenterClicked(object sender, RoutedEventArgs e)
+        => _onOpenHelp(TroubleshootingDestination.GeneralFaq);
+
+    private void OnOpenNotificationsHelpClicked(object sender, RoutedEventArgs e)
+        => _onOpenHelp(TroubleshootingDestination.ForTopic(TroubleshootingTopicId.NotificationsSuppressedBySchedule));
+
+    private void OnOpenWorkdayHelpClicked(object sender, RoutedEventArgs e)
+        => _onOpenHelp(TroubleshootingDestination.ForTopic(TroubleshootingTopicId.WorkdayHolidayCalendar));
+
+    private void OnOpenLogsHelpClicked(object sender, RoutedEventArgs e)
+        => _onOpenHelp(TroubleshootingDestination.ForTopic(TroubleshootingTopicId.ExportLogsForSupport));
 
     private void OnWorkdayShiftToggled(object sender, RoutedEventArgs e)
     {

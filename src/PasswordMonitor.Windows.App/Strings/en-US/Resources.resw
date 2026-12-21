@@ -299,4 +299,12 @@
   <data name="FaqExportLogsStep2" xml:space="preserve"><value>Click Export to save a sanitized copy, or Show in Explorer to locate the log file.</value></data>
   <data name="FaqExportLogsStep3" xml:space="preserve"><value>Review the exported file before attaching it to an IT ticket or GitHub issue.</value></data>
   <data name="FaqExportLogsKeywords" xml:space="preserve"><value>logs export explorer privacy pii support diagnostic ctrl+l</value></data>
+
+  <data name="SettingsTabHelp" xml:space="preserve"><value>Help</value></data>
+  <data name="SettingsHelpHeading" xml:space="preserve"><value>Help &amp; Troubleshooting</value></data>
+  <data name="SettingsHelpDescription" xml:space="preserve"><value>Browse offline guides for Active Directory connectivity, notifications, holiday shifts, domain password changes, and diagnostic logs (or press F1 anytime).</value></data>
+  <data name="SettingsHelpOpenCenter" xml:space="preserve"><value>Open Help &amp; FAQ Center</value></data>
+  <data name="SettingsHelpNotificationsGuide" xml:space="preserve"><value>Notification &amp; Quiet Hours guide</value></data>
+  <data name="SettingsHelpWorkdayGuide" xml:space="preserve"><value>Weekends &amp; public holidays guide</value></data>
+  <data name="SettingsHelpLogsGuide" xml:space="preserve"><value>How to collect logs for IT support</value></data>
 </root>

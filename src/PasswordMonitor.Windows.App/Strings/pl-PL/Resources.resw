@@ -299,4 +299,12 @@
   <data name="FaqExportLogsStep2" xml:space="preserve"><value>Kliknij Eksportuj, aby zapisać oczyszczoną kopię, lub Pokaż w Eksploratorze, aby otworzyć folder logów.</value></data>
   <data name="FaqExportLogsStep3" xml:space="preserve"><value>Przed załączeniem pliku do zgłoszenia IT lub na GitHubie przejrzyj jego treść.</value></data>
   <data name="FaqExportLogsKeywords" xml:space="preserve"><value>logi eksport eksplorator prywatnosc pii wsparcie diagnostyka ctrl+l</value></data>
+
+  <data name="SettingsTabHelp" xml:space="preserve"><value>Pomoc</value></data>
+  <data name="SettingsHelpHeading" xml:space="preserve"><value>Pomoc i rozwiązywanie problemów</value></data>
+  <data name="SettingsHelpDescription" xml:space="preserve"><value>Przeglądaj instrukcje offline dotyczące łączności z Active Directory, powiadomień, przesunięć świątecznych, zmiany hasła i logów diagnostycznych (lub naciśnij F1 w dowolnym momencie).</value></data>
+  <data name="SettingsHelpOpenCenter" xml:space="preserve"><value>Otwórz Centrum Pomocy i FAQ</value></data>
+  <data name="SettingsHelpNotificationsGuide" xml:space="preserve"><value>Poradnik powiadomień i godzin ciszy</value></data>
+  <data name="SettingsHelpWorkdayGuide" xml:space="preserve"><value>Jak działają weekendy i święta</value></data>
+  <data name="SettingsHelpLogsGuide" xml:space="preserve"><value>Jak bezpiecznie pobrać logi dla wsparcia IT</value></data>
 </root>

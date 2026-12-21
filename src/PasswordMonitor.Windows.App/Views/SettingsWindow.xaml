@@ -6,23 +6,63 @@
   Title="Settings">
   <Grid Background="{ThemeResource PMWindowCanvasBrush}">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="156" />
+      <ColumnDefinition Width="168" />
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
 
-    <!-- 4-Tab Icon Rail (macOS v1.13.0 parity: General, Notifications, Directory, Advanced; Ctrl+1..4) -->
+    <!-- 5-Section Rail (General, Notifications, Directory, Advanced + Help; Ctrl+1..5, F1) -->
     <Border
       Grid.Column="0"
       Background="{ThemeResource PMWindowDeepBrush}"
       BorderBrush="{ThemeResource PMPanelStrokeBrush}"
       BorderThickness="0,0,1,0"
       Padding="{StaticResource PMCompactPadding}">
-      <StackPanel Spacing="{StaticResource PMTightSpacing}">
-        <Button x:Name="GeneralTabButton" HorizontalAlignment="Stretch" Click="OnGeneralTabClicked" />
-        <Button x:Name="NotificationsTabButton" HorizontalAlignment="Stretch" Click="OnNotificationsTabClicked" />
-        <Button x:Name="DirectoryTabButton" HorizontalAlignment="Stretch" Click="OnDirectoryTabClicked" />
-        <Button x:Name="AdvancedTabButton" HorizontalAlignment="Stretch" Click="OnAdvancedTabClicked" />
-      </StackPanel>
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="{StaticResource PMTightSpacing}">
+          <Button x:Name="GeneralTabButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnGeneralTabClicked" />
+          <Button x:Name="NotificationsTabButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnNotificationsTabClicked" />
+          <Button x:Name="DirectoryTabButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnDirectoryTabClicked" />
+          <Button x:Name="AdvancedTabButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnAdvancedTabClicked" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Spacing="{StaticResource PMTightSpacing}">
+          <Border
+            Height="1"
+            Margin="0,8,0,4"
+            Background="{ThemeResource PMPanelStrokeBrush}" />
+          <Button
+            x:Name="HelpTabButton"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Left"
+            Click="OnHelpTabClicked">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Border
+                Width="20"
+                Height="20"
+                CornerRadius="10"
+                BorderThickness="1.5"
+                BorderBrush="{ThemeResource PMAccentBrush}"
+                VerticalAlignment="Center">
+                <FontIcon
+                  Glyph="&#xE897;"
+                  FontSize="11"
+                  Foreground="{ThemeResource PMAccentBrush}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center" />
+              </Border>
+              <TextBlock
+                x:Name="HelpTabLabel"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
     </Border>
 
     <Grid Grid.Column="1" Padding="{StaticResource PMWindowPadding}">
@@ -112,6 +152,29 @@
                 Background="{ThemeResource PMDangerButtonFillBrush}"
                 Foreground="{ThemeResource PMTextOnAccentBrush}"
                 Click="OnDeleteLocalDataClicked" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Help Section -->
+          <StackPanel x:Name="HelpPanel" Visibility="Collapsed" Spacing="{StaticResource PMCardSpacing}">
+            <TextBlock
+              x:Name="HelpPanelTitle"
+              Style="{ThemeResource SubtitleTextBlockStyle}"
+              Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            <TextBlock
+              x:Name="HelpPanelDescription"
+              Foreground="{ThemeResource PMTextSecondaryBrush}"
+              TextWrapping="Wrap" />
+            <Button
+              x:Name="OpenHelpCenterButton"
+              Background="{ThemeResource PMAccentBrush}"
+              Foreground="{ThemeResource PMTextOnAccentBrush}"
+              HorizontalAlignment="Left"
+              Click="OnOpenHelpCenterClicked" />
+            <StackPanel Spacing="{StaticResource PMTightSpacing}">
+              <Button x:Name="OpenNotificationsHelpButton" HorizontalAlignment="Left" Click="OnOpenNotificationsHelpClicked" />
+              <Button x:Name="OpenWorkdayHelpButton" HorizontalAlignment="Left" Click="OnOpenWorkdayHelpClicked" />
+              <Button x:Name="OpenLogsHelpButton" HorizontalAlignment="Left" Click="OnOpenLogsHelpClicked" />
             </StackPanel>
           </StackPanel>
         </StackPanel>

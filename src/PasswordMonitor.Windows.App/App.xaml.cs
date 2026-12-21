@@ -160,7 +160,8 @@ public partial class App : Application
                 ApplySavedSettings,
                 OpenTestExpirationAlert,
                 OpenAboutWindow,
-                DeleteAllLocalData));
+                DeleteAllLocalData,
+                dest => _helpRouter?.Open(dest)));
     }
 
     private void OpenLogsWindow()
