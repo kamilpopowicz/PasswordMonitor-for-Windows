@@ -4,15 +4,13 @@ Thank you for contributing to PasswordMonitor for Windows! This project is licen
 
 ## Development Requirements (Target Windows Environment)
 
-- **OS**: Windows 11 (or supported Windows 10 build)
-- **SDK**: Current supported .NET LTS SDK compatible with Windows App SDK (locked in `docs/adr/ADR-001-platform-and-toolchain.md` during M0 #3)
-- **Build Tools**: Visual Studio 2022+ or Build Tools with the **Windows App SDK C#** workload
+- **OS**: Windows 10 (version 2004 / build 19041+) or Windows 11
+- **SDK**: .NET 10 LTS SDK (pinned in `global.json`) with Windows App SDK `1.8.x`
+- **Build Tools**: Visual Studio 2022/2026 or .NET CLI with Windows targeting enabled
 - **Python**: Python 3.9+ (for Theme Guard and Localization Guard scripts)
 - **Git / GitHub CLI**: Git 2.40+, `gh` CLI
 
-> Note: The `.sln` and project scaffold (`src/PasswordMonitor.Windows.{Core,Platform,App}` and `tests/PasswordMonitor.Windows.Tests`) are created in M0 (#3). Once scaffolded, build and test commands below apply on every PR.
-
-## Local Validation Commands (From M0 / M1 Onward)
+## Local Validation Commands
 
 ```powershell
 # Run Theme Guard (zero hardcoded UI colors/spacing/radii in XAML views)
@@ -21,11 +19,14 @@ python scripts/check_theme_guard.py
 # Run Localization Guard (EN/PL key parity & placeholders)
 python scripts/check_localizations.py
 
-# Run Unit and Mocked Integration tests
-dotnet test PasswordMonitor.Windows.sln -c Debug --filter "Tier=Unit|Tier=MockedIntegration|Tier=SecurityNegative"
+# Run Unit, Mocked Integration, and Security Negative tests
+dotnet test tests/PasswordMonitor.Windows.Tests/PasswordMonitor.Windows.Tests.csproj -c Release --filter "Tier=Unit|Tier=MockedIntegration|Tier=SecurityNegative"
 
 # Build solution
-dotnet build PasswordMonitor.Windows.sln -c Debug
+dotnet build PasswordMonitor.Windows.sln -c Release
+
+# Publish self-contained x64 verification bundle
+dotnet publish src/PasswordMonitor.Windows.App/PasswordMonitor.Windows.App.csproj -c Release -r win-x64 -p:Platform=x64 -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -o publish/win-x64
 ```
 
 ## Pull Request Guidelines
