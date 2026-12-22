@@ -1,6 +1,8 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using PasswordMonitor.Windows.App.Services;
+using PasswordMonitor.Windows.Core.Domain;
+using PasswordMonitor.Windows.Core.Help;
 using PasswordMonitor.Windows.Core.Settings;
 using Windows.System;
 
@@ -13,6 +15,7 @@ public sealed partial class SettingsWindow : Window
     private readonly Action _onTestNotification;
     private readonly Action _onOpenAboutUpdates;
     private readonly Action _onDeleteLocalData;
+    private readonly Action<TroubleshootingDestination> _onOpenHelp;
     private AppSettings _workingSettings;
 
     public SettingsWindow(
@@ -22,7 +25,8 @@ public sealed partial class SettingsWindow : Window
         Action<AppSettings> onSave,
         Action onTestNotification,
         Action onOpenAboutUpdates,
-        Action onDeleteLocalData)
+        Action onDeleteLocalData,
+        Action<TroubleshootingDestination> onOpenHelp)
     {
         _workingSettings = initialSettings;
         _localization = localization;
@@ -30,6 +34,7 @@ public sealed partial class SettingsWindow : Window
         _onTestNotification = onTestNotification;
         _onOpenAboutUpdates = onOpenAboutUpdates;
         _onDeleteLocalData = onDeleteLocalData;
+        _onOpenHelp = onOpenHelp;
 
         InitializeComponent();
         ApplyLocalizedLabels(domainSummary);
@@ -45,6 +50,7 @@ public sealed partial class SettingsWindow : Window
         NotificationsTabButton.Content = _localization.GetString("SettingsTabNotifications");
         DirectoryTabButton.Content = _localization.GetString("SettingsTabDirectory");
         AdvancedTabButton.Content = _localization.GetString("SettingsTabAdvanced");
+        HelpTabLabel.Text = _localization.GetString("SettingsTabHelp");
 
         LanguageLabel.Text = _localization.GetString("SettingsLanguageLabel");
         ThemeLabel.Text = _localization.GetString("SettingsThemeLabel");
@@ -61,6 +67,19 @@ public sealed partial class SettingsWindow : Window
         ThemeComboBox.Items.Add(_localization.GetString("SettingsThemeDark"));
 
         WarningThresholdLabel.Text = _localization.GetString("SettingsWarningThresholdLabel");
+        WorkdayShiftToggle.Header = _localization.GetString("SettingsWorkdayShiftToggle");
+        WorkdayShiftSubtitleText.Text = _localization.GetString("SettingsWorkdayShiftSubtitle");
+        WorkdayOptionsExpander.Header = _localization.GetString("SettingsWorkdayCustomOptions");
+        HolidayRegionLabel.Text = _localization.GetString("SettingsWorkdayRegionLabel");
+        WorkdayExtraBufferLabel.Text = _localization.GetString("SettingsWorkdayExtraBufferLabel");
+        WorkdayExtraBufferFootnoteText.Text = _localization.GetString("SettingsWorkdayExtraBufferFootnote");
+
+        HolidayRegionComboBox.Items.Clear();
+        foreach (HolidayRegion region in HolidayCalendarProvider.AllRegions)
+        {
+            HolidayRegionComboBox.Items.Add(FormatHolidayRegionDisplayName(region));
+        }
+
         NotificationTimeLabel.Text = _localization.GetString("SettingsNotificationTimeLabel");
         QuietHoursStartLabel.Text = _localization.GetString("SettingsQuietHoursStartLabel");
         QuietHoursEndLabel.Text = _localization.GetString("SettingsQuietHoursEndLabel");
@@ -75,7 +94,36 @@ public sealed partial class SettingsWindow : Window
         CheckUpdatesButton.Content = _localization.GetString("SettingsCheckForUpdates");
         ResetDefaultsButton.Content = _localization.GetString("SettingsResetDefaults");
         DeleteLocalDataButton.Content = _localization.GetString("SettingsDeleteLocalData");
+        HelpPanelTitle.Text = _localization.GetString("SettingsHelpHeading");
+        HelpPanelDescription.Text = _localization.GetString("SettingsHelpDescription");
+        OpenHelpCenterButton.Content = _localization.GetString("SettingsHelpOpenCenter");
+        OpenNotificationsHelpButton.Content = _localization.GetString("SettingsHelpNotificationsGuide");
+        OpenWorkdayHelpButton.Content = _localization.GetString("SettingsHelpWorkdayGuide");
+        OpenLogsHelpButton.Content = _localization.GetString("SettingsHelpLogsGuide");
         SaveButton.Content = _localization.GetString("ActionSave");
+    }
+
+    private string FormatHolidayRegionDisplayName(HolidayRegion region) => region switch
+    {
+        HolidayRegion.Auto => FormatAutoRegionName(),
+        HolidayRegion.Pl => "Polska (PL)",
+        HolidayRegion.Us => "United States (US)",
+        HolidayRegion.Gb => "United Kingdom (GB)",
+        HolidayRegion.De => "Deutschland (DE)",
+        HolidayRegion.Cz => "Česko (CZ)",
+        HolidayRegion.Sk => "Slovensko (SK)",
+        HolidayRegion.Hu => "Magyarország (HU)",
+        HolidayRegion.WeekendsOnly => _localization.GetString("SettingsWorkdayRegionWeekendsOnly"),
+        _ => _localization.GetString("SettingsWorkdayRegionWeekendsOnly")
+    };
+
+    private string FormatAutoRegionName()
+    {
+        HolidayRegion detected = HolidayCalendarProvider.ResolvedRegion(HolidayRegion.Auto);
+        string suffix = detected == HolidayRegion.WeekendsOnly
+            ? _localization.GetString("SettingsWorkdayRegionWeekendsOnly")
+            : HolidayCalendarProvider.ToConfigValue(detected).ToUpperInvariant();
+        return $"{_localization.GetString("SettingsWorkdayRegionAuto")} ({suffix})";
     }
 
     private void BindSettings(AppSettings settings)
@@ -96,6 +144,26 @@ public sealed partial class SettingsWindow : Window
 
         LaunchAtLoginCheckBox.IsChecked = settings.LaunchAtLogin;
         WarningThresholdBox.Value = settings.WarningThresholdDays;
+
+        WorkdayShiftToggle.IsOn = settings.WorkdayShiftEnabled;
+        WorkdayOptionsExpander.Visibility = settings.WorkdayShiftEnabled ? Visibility.Visible : Visibility.Collapsed;
+
+        HolidayRegion parsedRegion = HolidayCalendarProvider.TryParseRegion(settings.WorkdayHolidayRegion, out HolidayRegion r)
+            ? r
+            : WorkdayAlertConfig.DefaultRegion;
+        int regionIndex = 0;
+        for (int i = 0; i < HolidayCalendarProvider.AllRegions.Count; i++)
+        {
+            if (HolidayCalendarProvider.AllRegions[i] == parsedRegion)
+            {
+                regionIndex = i;
+                break;
+            }
+        }
+
+        HolidayRegionComboBox.SelectedIndex = regionIndex;
+        WorkdayExtraBufferBox.Value = settings.WorkdayExtraBuffer;
+
         NotificationTimeBox.Text = settings.NotificationTime;
         QuietHoursStartBox.Text = settings.QuietHoursStart;
         QuietHoursEndBox.Text = settings.QuietHoursEnd;
@@ -110,6 +178,7 @@ public sealed partial class SettingsWindow : Window
         NotificationsPanel.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
         DirectoryPanel.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
         AdvancedPanel.Visibility = index == 3 ? Visibility.Visible : Visibility.Collapsed;
+        HelpPanel.Visibility = index == 4 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void WireTabShortcuts()
@@ -119,7 +188,7 @@ public sealed partial class SettingsWindow : Window
             return;
         }
 
-        VirtualKey[] keys = [VirtualKey.Number1, VirtualKey.Number2, VirtualKey.Number3, VirtualKey.Number4];
+        VirtualKey[] keys = [VirtualKey.Number1, VirtualKey.Number2, VirtualKey.Number3, VirtualKey.Number4, VirtualKey.Number5];
         for (int i = 0; i < keys.Length; i++)
         {
             int tabIndex = i;
@@ -131,12 +200,38 @@ public sealed partial class SettingsWindow : Window
             };
             root.KeyboardAccelerators.Add(acc);
         }
+
+        var helpShortcut = new KeyboardAccelerator { Key = VirtualKey.F1 };
+        helpShortcut.Invoked += (_, args) =>
+        {
+            args.Handled = true;
+            _onOpenHelp(TroubleshootingDestination.GeneralFaq);
+        };
+        root.KeyboardAccelerators.Add(helpShortcut);
     }
 
     private void OnGeneralTabClicked(object sender, RoutedEventArgs e) => SelectTab(0);
     private void OnNotificationsTabClicked(object sender, RoutedEventArgs e) => SelectTab(1);
     private void OnDirectoryTabClicked(object sender, RoutedEventArgs e) => SelectTab(2);
     private void OnAdvancedTabClicked(object sender, RoutedEventArgs e) => SelectTab(3);
+    private void OnHelpTabClicked(object sender, RoutedEventArgs e) => SelectTab(4);
+
+    private void OnOpenHelpCenterClicked(object sender, RoutedEventArgs e)
+        => _onOpenHelp(TroubleshootingDestination.GeneralFaq);
+
+    private void OnOpenNotificationsHelpClicked(object sender, RoutedEventArgs e)
+        => _onOpenHelp(TroubleshootingDestination.ForTopic(TroubleshootingTopicId.NotificationsSuppressedBySchedule));
+
+    private void OnOpenWorkdayHelpClicked(object sender, RoutedEventArgs e)
+        => _onOpenHelp(TroubleshootingDestination.ForTopic(TroubleshootingTopicId.WorkdayHolidayCalendar));
+
+    private void OnOpenLogsHelpClicked(object sender, RoutedEventArgs e)
+        => _onOpenHelp(TroubleshootingDestination.ForTopic(TroubleshootingTopicId.ExportLogsForSupport));
+
+    private void OnWorkdayShiftToggled(object sender, RoutedEventArgs e)
+    {
+        WorkdayOptionsExpander.Visibility = WorkdayShiftToggle.IsOn ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private void OnTestNotificationClicked(object sender, RoutedEventArgs e) => _onTestNotification();
     private void OnCheckUpdatesClicked(object sender, RoutedEventArgs e) => _onOpenAboutUpdates();
@@ -165,6 +260,15 @@ public sealed partial class SettingsWindow : Window
             _ => "auto"
         };
 
+        int selectedRegionIdx = HolidayRegionComboBox.SelectedIndex;
+        HolidayRegion selectedRegion = selectedRegionIdx >= 0 && selectedRegionIdx < HolidayCalendarProvider.AllRegions.Count
+            ? HolidayCalendarProvider.AllRegions[selectedRegionIdx]
+            : WorkdayAlertConfig.DefaultRegion;
+
+        int extraBuffer = double.IsNaN(WorkdayExtraBufferBox.Value)
+            ? WorkdayAlertConfig.DefaultExtraWorkdayBuffer
+            : (int)WorkdayExtraBufferBox.Value;
+
         var candidate = new AppSettings(
             SchemaVersion: 1,
             MaxPasswordAgeDays: double.IsNaN(MaxAgeBox.Value) ? 30 : (int)MaxAgeBox.Value,
@@ -176,7 +280,10 @@ public sealed partial class SettingsWindow : Window
             AppLanguage: lang,
             ThemeMode: theme,
             MinimalLogging: MinimalLoggingCheckBox.IsChecked == true,
-            AutomaticUpdateChecks: AutoUpdateChecksCheckBox.IsChecked == true);
+            AutomaticUpdateChecks: AutoUpdateChecksCheckBox.IsChecked == true,
+            WorkdayShiftEnabled: WorkdayShiftToggle.IsOn,
+            WorkdayHolidayRegion: HolidayCalendarProvider.ToConfigValue(selectedRegion),
+            WorkdayExtraBuffer: extraBuffer);
 
         AppSettings validated = SettingsValidator.ValidateAndNormalize(candidate).Normalized;
         _workingSettings = validated;

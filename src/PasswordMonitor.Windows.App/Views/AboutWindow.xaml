@@ -36,6 +36,7 @@
           Foreground="{ThemeResource PMTextOnAccentBrush}"
           Click="OnCheckForUpdatesClicked" />
         <Button x:Name="OpenLogsButton" Click="OnOpenLogsClicked" />
+        <Button x:Name="OpenHelpButton" Click="OnOpenHelpClicked" />
         <Button x:Name="ReleaseNotesButton" Click="OnOpenReleaseNotesClicked" />
       </StackPanel>
     </StackPanel>

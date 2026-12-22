@@ -1,4 +1,5 @@
 using System.Globalization;
+using PasswordMonitor.Windows.Core.Domain;
 
 namespace PasswordMonitor.Windows.Core.Settings;
 
@@ -52,6 +53,28 @@ public static class SettingsValidator
             _ => "auto"
         };
 
+        string normalizedHolidayRegion;
+        if (HolidayCalendarProvider.TryParseRegion(input.WorkdayHolidayRegion, out HolidayRegion parsedRegion))
+        {
+            normalizedHolidayRegion = HolidayCalendarProvider.ToConfigValue(parsedRegion);
+        }
+        else
+        {
+            errors.Add("WorkdayHolidayRegionInvalid");
+            normalizedHolidayRegion = HolidayCalendarProvider.ToConfigValue(WorkdayAlertConfig.DefaultRegion);
+        }
+
+        int workdayBuffer = input.WorkdayExtraBuffer;
+        if (workdayBuffer < WorkdayAlertConfig.MinExtraWorkdayBuffer
+            || workdayBuffer > WorkdayAlertConfig.MaxExtraWorkdayBuffer)
+        {
+            errors.Add("WorkdayExtraBufferOutOfRange");
+            workdayBuffer = Math.Clamp(
+                workdayBuffer,
+                WorkdayAlertConfig.MinExtraWorkdayBuffer,
+                WorkdayAlertConfig.MaxExtraWorkdayBuffer);
+        }
+
         var normalized = new AppSettings(
             SchemaVersion: 1,
             MaxPasswordAgeDays: maxAge,
@@ -63,7 +86,10 @@ public static class SettingsValidator
             AppLanguage: language,
             ThemeMode: theme,
             MinimalLogging: input.MinimalLogging,
-            AutomaticUpdateChecks: input.AutomaticUpdateChecks);
+            AutomaticUpdateChecks: input.AutomaticUpdateChecks,
+            WorkdayShiftEnabled: input.WorkdayShiftEnabled,
+            WorkdayHolidayRegion: normalizedHolidayRegion,
+            WorkdayExtraBuffer: workdayBuffer);
 
         return new SettingsValidationResult(normalized, errors);
     }
@@ -94,6 +120,9 @@ public static class SettingsValidator
         if (!string.Equals(previous.ThemeMode, updated.ThemeMode, StringComparison.OrdinalIgnoreCase)) changed.Add(nameof(AppSettings.ThemeMode));
         if (previous.MinimalLogging != updated.MinimalLogging) changed.Add(nameof(AppSettings.MinimalLogging));
         if (previous.AutomaticUpdateChecks != updated.AutomaticUpdateChecks) changed.Add(nameof(AppSettings.AutomaticUpdateChecks));
+        if (previous.WorkdayShiftEnabled != updated.WorkdayShiftEnabled) changed.Add(WorkdayAlertConfig.EnabledKey);
+        if (!string.Equals(previous.WorkdayHolidayRegion, updated.WorkdayHolidayRegion, StringComparison.OrdinalIgnoreCase)) changed.Add(WorkdayAlertConfig.RegionKey);
+        if (previous.WorkdayExtraBuffer != updated.WorkdayExtraBuffer) changed.Add(WorkdayAlertConfig.ExtraBufferKey);
         return changed;
     }
 

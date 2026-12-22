@@ -43,4 +43,31 @@ public sealed class SettingsValidatorTests
         IReadOnlyList<string> diff = SettingsValidator.ComputeChangedKeys(initial, updated);
         Assert.Equal(["WarningThresholdDays", "ThemeMode"], diff);
     }
+
+    [Fact]
+    [Trait("Tier", "Unit")]
+    public void ValidateAndNormalize_ClampsWorkdayBufferAndValidatesHolidayRegion()
+    {
+        var invalid = AppSettings.Defaults with
+        {
+            WorkdayHolidayRegion = "mars",
+            WorkdayExtraBuffer = 99
+        };
+
+        SettingsValidationResult result = SettingsValidator.ValidateAndNormalize(invalid);
+        Assert.False(result.IsValid);
+        Assert.Equal("auto", result.Normalized.WorkdayHolidayRegion);
+        Assert.Equal(5, result.Normalized.WorkdayExtraBuffer);
+
+        var updated = AppSettings.Defaults with
+        {
+            WorkdayShiftEnabled = false,
+            WorkdayHolidayRegion = "pl",
+            WorkdayExtraBuffer = 2
+        };
+        IReadOnlyList<string> diff = SettingsValidator.ComputeChangedKeys(AppSettings.Defaults, updated);
+        Assert.Contains("workday_shift_enabled", diff);
+        Assert.Contains("workday_holiday_region", diff);
+        Assert.Contains("workday_extra_buffer", diff);
+    }
 }

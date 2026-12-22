@@ -84,6 +84,7 @@
       <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMTightSpacing}">
         <Button x:Name="SettingsButton" Click="OnOpenSettingsClicked" />
         <Button x:Name="LogsButton" Click="OnOpenLogsClicked" />
+        <Button x:Name="HelpButton" Click="OnOpenHelpClicked" />
       </StackPanel>
     </StackPanel>
 

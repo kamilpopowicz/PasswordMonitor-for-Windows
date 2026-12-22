@@ -75,6 +75,14 @@
   <data name="SettingsThemeDark" xml:space="preserve"><value>Summer Night (Dark)</value></data>
   <data name="SettingsLaunchAtLogin" xml:space="preserve"><value>Start automatically when signing in to Windows</value></data>
   <data name="SettingsWarningThresholdLabel" xml:space="preserve"><value>Warning threshold (days)</value></data>
+  <data name="SettingsWorkdayShiftToggle" xml:space="preserve"><value>Account for weekends and holidays</value></data>
+  <data name="SettingsWorkdayShiftSubtitle" xml:space="preserve"><value>Notify earlier if the first reminder day falls on a weekend or public holiday.</value></data>
+  <data name="SettingsWorkdayCustomOptions" xml:space="preserve"><value>Custom holiday and buffer settings</value></data>
+  <data name="SettingsWorkdayRegionLabel" xml:space="preserve"><value>Holiday calendar</value></data>
+  <data name="SettingsWorkdayRegionAuto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="SettingsWorkdayRegionWeekendsOnly" xml:space="preserve"><value>Weekends only</value></data>
+  <data name="SettingsWorkdayExtraBufferLabel" xml:space="preserve"><value>Extra workday buffer</value></data>
+  <data name="SettingsWorkdayExtraBufferFootnote" xml:space="preserve"><value>When the first reminder day falls on a weekend or public holiday, it shifts to the last working day before it plus this extra workday buffer.</value></data>
   <data name="SettingsNotificationTimeLabel" xml:space="preserve"><value>Daily notification time (HH:mm)</value></data>
   <data name="SettingsQuietHoursStartLabel" xml:space="preserve"><value>Quiet hours start (HH:mm)</value></data>
   <data name="SettingsQuietHoursEndLabel" xml:space="preserve"><value>Quiet hours end (HH:mm)</value></data>
@@ -123,4 +131,180 @@
   <data name="AboutUpdateCriticalFormat" xml:space="preserve"><value>Critical verified update {0} is required.</value></data>
   <data name="AboutUpdateErrorFormat" xml:space="preserve"><value>Update check failed ({0}). Verify network/proxy and retry.</value></data>
   <data name="AboutOpenReleaseNotes" xml:space="preserve"><value>Release Notes</value></data>
+
+  <data name="ActionHelp" xml:space="preserve"><value>Help &amp; FAQ</value></data>
+  <data name="HelpWindowTitle" xml:space="preserve"><value>Help &amp; Troubleshooting</value></data>
+  <data name="HelpHeaderTitle" xml:space="preserve"><value>Help &amp; Troubleshooting</value></data>
+  <data name="HelpHeaderSubtitle" xml:space="preserve"><value>Search common Windows Active Directory, notification, password change, and update questions.</value></data>
+  <data name="HelpSearchPlaceholder" xml:space="preserve"><value>Search FAQ and diagnostic codes…</value></data>
+  <data name="HelpNoResults" xml:space="preserve"><value>No matching FAQ articles found. Try another keyword or clear the category filter.</value></data>
+  <data name="HelpFocusedBanner" xml:space="preserve"><value>Recommended</value></data>
+  <data name="HelpCauseHeading" xml:space="preserve"><value>Likely cause</value></data>
+  <data name="HelpStepsHeading" xml:space="preserve"><value>What to do:</value></data>
+  <data name="HelpCopyCommand" xml:space="preserve"><value>Copy command</value></data>
+  <data name="HelpCommandCopied" xml:space="preserve"><value>Copied</value></data>
+
+  <data name="HelpCategoryAll" xml:space="preserve"><value>All</value></data>
+  <data name="HelpCategoryConnectivity" xml:space="preserve"><value>Connectivity</value></data>
+  <data name="HelpCategoryPasswordChange" xml:space="preserve"><value>Password change</value></data>
+  <data name="HelpCategoryNotifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="HelpCategoryUpdates" xml:space="preserve"><value>Updates</value></data>
+  <data name="HelpCategoryGeneral" xml:space="preserve"><value>General</value></data>
+
+  <data name="HelpActionOpenWindowsNotifications" xml:space="preserve"><value>Windows Notifications</value></data>
+  <data name="HelpActionOpenWindowsSignIn" xml:space="preserve"><value>Windows Sign-in Options</value></data>
+  <data name="HelpActionOpenWindowsStartup" xml:space="preserve"><value>Windows Startup Apps</value></data>
+  <data name="HelpActionOpenAppSettings" xml:space="preserve"><value>App Settings</value></data>
+  <data name="HelpActionOpenLogs" xml:space="preserve"><value>Open Logs</value></data>
+  <data name="HelpActionCheckNow" xml:space="preserve"><value>Check now</value></data>
+
+  <data name="FaqDcStuckTitle" xml:space="preserve"><value>Domain controller discovery timed out while on corporate network</value></data>
+  <data name="FaqDcStuckSummary" xml:space="preserve"><value>You are connected to corporate Wi-Fi or VPN, but Windows still reports the domain controller as unreachable (PM-AD-004).</value></data>
+  <data name="FaqDcStuckCause" xml:space="preserve"><value>Windows Netlogon or DNS cache may still hold a stale offline state after waking from sleep or switching networks.</value></data>
+  <data name="FaqDcStuckStep1" xml:space="preserve"><value>Verify your VPN tunnel is connected and corporate DNS resolves internal hosts.</value></data>
+  <data name="FaqDcStuckStep2" xml:space="preserve"><value>Run the read-only diagnostic command below in Command Prompt to confirm Windows can locate a domain controller.</value></data>
+  <data name="FaqDcStuckStep3" xml:space="preserve"><value>Click Check now in PasswordMonitor to refresh your status.</value></data>
+  <data name="FaqDcStuckKeywords" xml:space="preserve"><value>PM-AD-004 timeout netlogon dns domain controller stuck offline sleep wake</value></data>
+  <data name="FaqDcStuckCmdExplanation" xml:space="preserve"><value>Read-only command to test Windows domain controller discovery:</value></data>
+  <data name="FaqDcStuckCmdSafety" xml:space="preserve"><value>This command only queries your domain controller and makes no system changes.</value></data>
+  <data name="FaqDcStuckCmdFollowUp" xml:space="preserve"><value>If it returns an error, reconnect VPN and contact IT support.</value></data>
+
+  <data name="FaqVpnUnreachableTitle" xml:space="preserve"><value>Domain unavailable or VPN disconnected (PM-AD-003 / PM-PWD-003)</value></data>
+  <data name="FaqVpnUnreachableSummary" xml:space="preserve"><value>PasswordMonitor cannot reach your Active Directory domain controller right now.</value></data>
+  <data name="FaqVpnUnreachableCause" xml:space="preserve"><value>Active Directory queries and password changes require direct line-of-sight to a domain controller via office network or VPN.</value></data>
+  <data name="FaqVpnUnreachableStep1" xml:space="preserve"><value>Connect to your corporate office network or start your corporate VPN client.</value></data>
+  <data name="FaqVpnUnreachableStep2" xml:space="preserve"><value>Wait a few seconds for VPN routing and DNS to stabilize.</value></data>
+  <data name="FaqVpnUnreachableStep3" xml:space="preserve"><value>Click Check now in PasswordMonitor.</value></data>
+  <data name="FaqVpnUnreachableKeywords" xml:space="preserve"><value>PM-AD-003 PM-PWD-003 vpn offline unreachable domain controller network</value></data>
+
+  <data name="FaqNotJoinedTitle" xml:space="preserve"><value>No Active Directory domain detected or cloud-only account (PM-AD-001 / PM-AD-002)</value></data>
+  <data name="FaqNotJoinedSummary" xml:space="preserve"><value>This Windows device is not joined to a classic Active Directory domain or uses an Entra ID cloud-only account.</value></data>
+  <data name="FaqNotJoinedCause" xml:space="preserve"><value>Version 1.0 supports classic on-premises Active Directory and hybrid domain-joined accounts with DC line-of-sight.</value></data>
+  <data name="FaqNotJoinedStep1" xml:space="preserve"><value>Run the status command below to check whether DomainJoined is YES.</value></data>
+  <data name="FaqNotJoinedStep2" xml:space="preserve"><value>Confirm you are signed in with your corporate domain user account rather than a local account.</value></data>
+  <data name="FaqNotJoinedStep3" xml:space="preserve"><value>If your organization uses cloud-only Entra ID, password expiration monitoring is managed by Microsoft 365 policies.</value></data>
+  <data name="FaqNotJoinedKeywords" xml:space="preserve"><value>PM-AD-001 PM-AD-002 workgroup local entra azure ad domain joined</value></data>
+  <data name="FaqNotJoinedCmdExplanation" xml:space="preserve"><value>Read-only command to inspect Windows domain and Entra join status:</value></data>
+  <data name="FaqNotJoinedCmdSafety" xml:space="preserve"><value>This command only prints join diagnostics and makes no changes.</value></data>
+  <data name="FaqNotJoinedCmdFollowUp" xml:space="preserve"><value>Check the DomainJoined field under Device State.</value></data>
+
+  <data name="FaqCredsExpiredTitle" xml:space="preserve"><value>Password expired, forced change, or account locked (PM-PWD-004)</value></data>
+  <data name="FaqCredsExpiredSummary" xml:space="preserve"><value>Your domain account requires immediate action or is currently locked.</value></data>
+  <data name="FaqCredsExpiredCause" xml:space="preserve"><value>Too many failed sign-in attempts or an already expired password prevent standard background authentication.</value></data>
+  <data name="FaqCredsExpiredStep1" xml:space="preserve"><value>If your account is locked, wait for the domain lockout duration or contact IT Helpdesk to unlock it.</value></data>
+  <data name="FaqCredsExpiredStep2" xml:space="preserve"><value>If your password expired while on VPN or office LAN, press Ctrl+Alt+Del and choose Change a password.</value></data>
+  <data name="FaqCredsExpiredStep3" xml:space="preserve"><value>After updating your password, click Check now in PasswordMonitor.</value></data>
+  <data name="FaqCredsExpiredKeywords" xml:space="preserve"><value>PM-PWD-004 locked expired must change next logon account disabled</value></data>
+
+  <data name="FaqStaleCacheTitle" xml:space="preserve"><value>Showing cached password status (offline mode)</value></data>
+  <data name="FaqStaleCacheSummary" xml:space="preserve"><value>PasswordMonitor is displaying the last known status saved locally while you are offline.</value></data>
+  <data name="FaqStaleCacheCause" xml:space="preserve"><value>When the domain controller cannot be reached, PasswordMonitor safely falls back to its per-user offline cache.</value></data>
+  <data name="FaqStaleCacheStep1" xml:space="preserve"><value>Check the Last checked timestamp to see how recent the cached data is.</value></data>
+  <data name="FaqStaleCacheStep2" xml:space="preserve"><value>Connect to your corporate network or VPN to refresh live data from Active Directory.</value></data>
+  <data name="FaqStaleCacheStep3" xml:space="preserve"><value>Click Check now once connected.</value></data>
+  <data name="FaqStaleCacheKeywords" xml:space="preserve"><value>PM-CACHE-001 offline cache stale outdated last checked</value></data>
+
+  <data name="FaqPwdPolicyTitle" xml:space="preserve"><value>New password rejected by domain policy (PM-PWD-002)</value></data>
+  <data name="FaqPwdPolicySummary" xml:space="preserve"><value>The Active Directory domain controller rejected your new password.</value></data>
+  <data name="FaqPwdPolicyCause" xml:space="preserve"><value>Your password may violate minimum length, character complexity, password history reuse, or minimum password age rules.</value></data>
+  <data name="FaqPwdPolicyStep1" xml:space="preserve"><value>Choose a unique password you have not used recently with uppercase, lowercase, digits, and symbols.</value></data>
+  <data name="FaqPwdPolicyStep2" xml:space="preserve"><value>Avoid including your username or display name inside the password.</value></data>
+  <data name="FaqPwdPolicyStep3" xml:space="preserve"><value>If you changed your password within the last 24 hours, wait until your domain minimum password age window passes.</value></data>
+  <data name="FaqPwdPolicyKeywords" xml:space="preserve"><value>PM-PWD-002 policy complexity length history too soon minimum age</value></data>
+
+  <data name="FaqPwdCurrentInvalidTitle" xml:space="preserve"><value>Current password rejected or change not permitted (PM-PWD-001 / PM-PWD-005)</value></data>
+  <data name="FaqPwdCurrentInvalidSummary" xml:space="preserve"><value>The domain controller rejected your current password or blocked password change for this account.</value></data>
+  <data name="FaqPwdCurrentInvalidCause" xml:space="preserve"><value>A typo, Caps Lock, wrong keyboard layout, or an account policy flag (User cannot change password) can cause this error.</value></data>
+  <data name="FaqPwdCurrentInvalidStep1" xml:space="preserve"><value>Verify Caps Lock and your Windows keyboard layout, then re-enter your current domain password carefully.</value></data>
+  <data name="FaqPwdCurrentInvalidStep2" xml:space="preserve"><value>Stop after a couple of failed tries to avoid triggering domain account lockout.</value></data>
+  <data name="FaqPwdCurrentInvalidStep3" xml:space="preserve"><value>If PM-PWD-005 appears, ask IT support to verify your Active Directory account permissions.</value></data>
+  <data name="FaqPwdCurrentInvalidKeywords" xml:space="preserve"><value>PM-PWD-001 PM-PWD-005 invalid current password wrong unauthorized</value></data>
+
+  <data name="FaqPwdChangeFailedTitle" xml:space="preserve"><value>Password change failed or timed out (PM-PWD-010)</value></data>
+  <data name="FaqPwdChangeFailedSummary" xml:space="preserve"><value>The domain password change did not complete cleanly.</value></data>
+  <data name="FaqPwdChangeFailedCause" xml:space="preserve"><value>A transient VPN drop, domain controller timeout, or RPC/NetAPI interruption occurred mid-request.</value></data>
+  <data name="FaqPwdChangeFailedStep1" xml:space="preserve"><value>Check that your VPN or office network connection is stable.</value></data>
+  <data name="FaqPwdChangeFailedStep2" xml:space="preserve"><value>Open Logs to check the exact PM-PWD diagnostic code without exposing passwords.</value></data>
+  <data name="FaqPwdChangeFailedStep3" xml:space="preserve"><value>Retry once, or use Windows Ctrl+Alt+Del -&gt; Change a password as a fallback.</value></data>
+  <data name="FaqPwdChangeFailedKeywords" xml:space="preserve"><value>PM-PWD-010 failed timeout cancelled netapi fallback</value></data>
+
+  <data name="FaqPostChangeSsoTitle" xml:space="preserve"><value>Windows sign-in, VPN, or corporate apps still ask for the old password</value></data>
+  <data name="FaqPostChangeSsoSummary" xml:space="preserve"><value>After changing your AD password, Windows cached credentials and SSO sessions need a quick refresh.</value></data>
+  <data name="FaqPostChangeSsoCause" xml:space="preserve"><value>Windows refreshes cached workstation sign-in credentials on lock/unlock while connected to the corporate network. PasswordMonitor never modifies Windows Credential Manager.</value></data>
+  <data name="FaqPostChangeSsoStep1" xml:space="preserve"><value>Stay connected to corporate Wi-Fi/LAN or VPN.</value></data>
+  <data name="FaqPostChangeSsoStep2" xml:space="preserve"><value>Press Win+L to lock Windows, then unlock using your new domain password.</value></data>
+  <data name="FaqPostChangeSsoStep3" xml:space="preserve"><value>Reconnect VPN or sign in again in Microsoft 365 / browser apps if prompted.</value></data>
+  <data name="FaqPostChangeSsoKeywords" xml:space="preserve"><value>sso cached credentials win+l lock unlock vpn credential manager kerberos</value></data>
+
+  <data name="FaqNotifPermissionTitle" xml:space="preserve"><value>Windows notifications are not appearing</value></data>
+  <data name="FaqNotifPermissionSummary" xml:space="preserve"><value>Toast reminders may be blocked by Windows Notifications settings or Focus Assist / Do Not Disturb.</value></data>
+  <data name="FaqNotifPermissionCause" xml:space="preserve"><value>Windows suppresses notifications when app notifications are disabled or Focus Assist is active.</value></data>
+  <data name="FaqNotifPermissionStep1" xml:space="preserve"><value>Open Windows Notifications settings and ensure notifications are enabled for PasswordMonitor.</value></data>
+  <data name="FaqNotifPermissionStep2" xml:space="preserve"><value>Check that Do Not Disturb / Focus Assist is not silencing reminders during work hours.</value></data>
+  <data name="FaqNotifPermissionStep3" xml:space="preserve"><value>Use Settings -&gt; Notifications -&gt; Test notification to verify alerts appear.</value></data>
+  <data name="FaqNotifPermissionKeywords" xml:space="preserve"><value>notifications toast focus assist do not disturb banner missing</value></data>
+
+  <data name="FaqStartupDisabledTitle" xml:space="preserve"><value>App does not start automatically after signing in to Windows</value></data>
+  <data name="FaqStartupDisabledSummary" xml:space="preserve"><value>Background expiration checks require per-user startup registration to be enabled.</value></data>
+  <data name="FaqStartupDisabledCause" xml:space="preserve"><value>Startup at login may be turned off in App Settings or disabled in Windows Startup Apps.</value></data>
+  <data name="FaqStartupDisabledStep1" xml:space="preserve"><value>Open App Settings -&gt; General and enable Start automatically when signing in to Windows.</value></data>
+  <data name="FaqStartupDisabledStep2" xml:space="preserve"><value>Click Save so the per-user startup entry is written without requiring admin rights.</value></data>
+  <data name="FaqStartupDisabledStep3" xml:space="preserve"><value>Verify PasswordMonitor is enabled in Windows Startup Apps.</value></data>
+  <data name="FaqStartupDisabledKeywords" xml:space="preserve"><value>startup autostart login background task hkcu startupapps</value></data>
+
+  <data name="FaqNotifScheduleTitle" xml:space="preserve"><value>Why did a reminder not fire right now?</value></data>
+  <data name="FaqNotifScheduleSummary" xml:space="preserve"><value>Automatic reminders respect warning thresholds, Quiet Hours, 3-hour snooze, and once-per-day limits.</value></data>
+  <data name="FaqNotifScheduleCause" xml:space="preserve"><value>PasswordMonitor avoids nagging while you are outside the warning window, inside Quiet Hours, snoozed, or already alerted today.</value></data>
+  <data name="FaqNotifScheduleStep1" xml:space="preserve"><value>Check your Warning threshold, Daily notification time, and Quiet Hours in Settings -&gt; Notifications.</value></data>
+  <data name="FaqNotifScheduleStep2" xml:space="preserve"><value>Use Check now to inspect your current status immediately (manual checks bypass snooze and Quiet Hours).</value></data>
+  <data name="FaqNotifScheduleStep3" xml:space="preserve"><value>Note that your configured daily scheduled notification time always overrides an active snooze.</value></data>
+  <data name="FaqNotifScheduleKeywords" xml:space="preserve"><value>quiet hours snooze schedule threshold suppressed daily alert</value></data>
+
+  <data name="FaqUpdateNetworkTitle" xml:space="preserve"><value>Update check failed due to network or corporate proxy (PM-UPD-001)</value></data>
+  <data name="FaqUpdateNetworkSummary" xml:space="preserve"><value>PasswordMonitor could not reach GitHub Releases to check for updates.</value></data>
+  <data name="FaqUpdateNetworkCause" xml:space="preserve"><value>Offline mode, corporate firewall restrictions, or TLS-inspecting proxies can interrupt HTTPS requests to GitHub.</value></data>
+  <data name="FaqUpdateNetworkStep1" xml:space="preserve"><value>Verify internet access to github.com and api.github.com over HTTPS.</value></data>
+  <data name="FaqUpdateNetworkStep2" xml:space="preserve"><value>Background checks automatically retry after a 1-hour failure cooldown (and at most once every 24 hours after success).</value></data>
+  <data name="FaqUpdateNetworkStep3" xml:space="preserve"><value>Open Logs to inspect the PM-UPD-001 diagnostic details.</value></data>
+  <data name="FaqUpdateNetworkKeywords" xml:space="preserve"><value>PM-UPD-001 update network proxy firewall github tls 24h cooldown</value></data>
+
+  <data name="FaqUpdateVerificationTitle" xml:space="preserve"><value>Update rejected by signature or hash verification (PM-UPD-002 / PM-UPD-003 / PM-UPD-004)</value></data>
+  <data name="FaqUpdateVerificationSummary" xml:space="preserve"><value>PasswordMonitor refused to install an update that failed cryptographic verification.</value></data>
+  <data name="FaqUpdateVerificationCause" xml:space="preserve"><value>Every release must pass Ed25519 manifest signature, SHA-256 hash, publisher identity, and anti-downgrade checks.</value></data>
+  <data name="FaqUpdateVerificationStep1" xml:space="preserve"><value>Do not bypass verification or install untrusted binaries manually.</value></data>
+  <data name="FaqUpdateVerificationStep2" xml:space="preserve"><value>Wait a few minutes and retry in case a corrupted proxy cache served a partial download.</value></data>
+  <data name="FaqUpdateVerificationStep3" xml:space="preserve"><value>Check Logs and report persistent verification failures via the official GitHub repository.</value></data>
+  <data name="FaqUpdateVerificationKeywords" xml:space="preserve"><value>PM-UPD-002 PM-UPD-003 PM-UPD-004 signature ed25519 sha256 downgrade manifest</value></data>
+
+  <data name="FaqUpdateInstallTitle" xml:space="preserve"><value>Update installation failed (PM-UPD-005)</value></data>
+  <data name="FaqUpdateInstallSummary" xml:space="preserve"><value>The verified update package could not finish installing.</value></data>
+  <data name="FaqUpdateInstallCause" xml:space="preserve"><value>Locked files, insufficient Windows version, or interrupted package deployment can block installation.</value></data>
+  <data name="FaqUpdateInstallStep1" xml:space="preserve"><value>Close any open PasswordMonitor dialogs and retry the update from About.</value></data>
+  <data name="FaqUpdateInstallStep2" xml:space="preserve"><value>Confirm your Windows build meets the minimum supported version.</value></data>
+  <data name="FaqUpdateInstallStep3" xml:space="preserve"><value>Inspect Logs for PM-UPD-005 details or reinstall from the official GitHub Releases page.</value></data>
+  <data name="FaqUpdateInstallKeywords" xml:space="preserve"><value>PM-UPD-005 install msix package failed version</value></data>
+
+  <data name="FaqWorkdayHolidaysTitle" xml:space="preserve"><value>How does weekend and public holiday shift work?</value></data>
+  <data name="FaqWorkdayHolidaysSummary" xml:space="preserve"><value>When your first reminder day falls on a weekend or public holiday, PasswordMonitor alerts you earlier on a working day.</value></data>
+  <data name="FaqWorkdayHolidaysCause" xml:space="preserve"><value>All holiday rules (PL, US, GB, DE, CZ, SK, HU, and Weekends only) are calculated 100% offline with zero network calls.</value></data>
+  <data name="FaqWorkdayHolidaysStep1" xml:space="preserve"><value>Open Settings -&gt; Notifications and keep Account for weekends and holidays enabled.</value></data>
+  <data name="FaqWorkdayHolidaysStep2" xml:space="preserve"><value>Expand Custom holiday and buffer settings to pick a specific country calendar or Weekends only.</value></data>
+  <data name="FaqWorkdayHolidaysStep3" xml:space="preserve"><value>Adjust the extra workday buffer (0–5 working days, default 1) to control how early reminders shift.</value></data>
+  <data name="FaqWorkdayHolidaysKeywords" xml:space="preserve"><value>holiday weekend workday buffer shift christmas easter calendar offline</value></data>
+
+  <data name="FaqExportLogsTitle" xml:space="preserve"><value>How to collect and share diagnostic logs safely</value></data>
+  <data name="FaqExportLogsSummary" xml:space="preserve"><value>Export privacy-sanitized local logs for IT support without exposing passwords or corporate identifiers.</value></data>
+  <data name="FaqExportLogsCause" xml:space="preserve"><value>Logs are stored per-user with owner-only ACLs; emails, usernames, LDAP paths, and secrets are automatically masked or omitted.</value></data>
+  <data name="FaqExportLogsStep1" xml:space="preserve"><value>Open Logs (Ctrl+L) from the main window or system tray.</value></data>
+  <data name="FaqExportLogsStep2" xml:space="preserve"><value>Click Export to save a sanitized copy, or Show in Explorer to locate the log file.</value></data>
+  <data name="FaqExportLogsStep3" xml:space="preserve"><value>Review the exported file before attaching it to an IT ticket or GitHub issue.</value></data>
+  <data name="FaqExportLogsKeywords" xml:space="preserve"><value>logs export explorer privacy pii support diagnostic ctrl+l</value></data>
+
+  <data name="SettingsTabHelp" xml:space="preserve"><value>Help</value></data>
+  <data name="SettingsHelpHeading" xml:space="preserve"><value>Help &amp; Troubleshooting</value></data>
+  <data name="SettingsHelpDescription" xml:space="preserve"><value>Browse offline guides for Active Directory connectivity, notifications, holiday shifts, domain password changes, and diagnostic logs (or press F1 anytime).</value></data>
+  <data name="SettingsHelpOpenCenter" xml:space="preserve"><value>Open Help &amp; FAQ Center</value></data>
+  <data name="SettingsHelpNotificationsGuide" xml:space="preserve"><value>Notification &amp; Quiet Hours guide</value></data>
+  <data name="SettingsHelpWorkdayGuide" xml:space="preserve"><value>Weekends &amp; public holidays guide</value></data>
+  <data name="SettingsHelpLogsGuide" xml:space="preserve"><value>How to collect logs for IT support</value></data>
 </root>

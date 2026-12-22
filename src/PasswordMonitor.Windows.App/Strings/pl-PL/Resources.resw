@@ -75,6 +75,14 @@
   <data name="SettingsThemeDark" xml:space="preserve"><value>Summer Night (Ciemny)</value></data>
   <data name="SettingsLaunchAtLogin" xml:space="preserve"><value>Uruchamiaj automatycznie po zalogowaniu do Windows</value></data>
   <data name="SettingsWarningThresholdLabel" xml:space="preserve"><value>Próg ostrzegania (dni)</value></data>
+  <data name="SettingsWorkdayShiftToggle" xml:space="preserve"><value>Uwzględniaj weekendy i święta</value></data>
+  <data name="SettingsWorkdayShiftSubtitle" xml:space="preserve"><value>Powiadom wcześniej, jeśli pierwszy dzień przypomnienia wypada w weekend lub święto.</value></data>
+  <data name="SettingsWorkdayCustomOptions" xml:space="preserve"><value>Własne ustawienia świąt i bufora</value></data>
+  <data name="SettingsWorkdayRegionLabel" xml:space="preserve"><value>Kalendarz świąt</value></data>
+  <data name="SettingsWorkdayRegionAuto" xml:space="preserve"><value>Automatyczny</value></data>
+  <data name="SettingsWorkdayRegionWeekendsOnly" xml:space="preserve"><value>Tylko weekendy</value></data>
+  <data name="SettingsWorkdayExtraBufferLabel" xml:space="preserve"><value>Dodatkowy zapas (dni robocze)</value></data>
+  <data name="SettingsWorkdayExtraBufferFootnote" xml:space="preserve"><value>Gdy pierwszy dzień przypomnienia wypada w weekend lub święto, przesuwa się na ostatni dzień roboczy przed nim plus ten zapas dni roboczych.</value></data>
   <data name="SettingsNotificationTimeLabel" xml:space="preserve"><value>Godzina codziennego powiadomienia (HH:mm)</value></data>
   <data name="SettingsQuietHoursStartLabel" xml:space="preserve"><value>Początek godzin ciszy (HH:mm)</value></data>
   <data name="SettingsQuietHoursEndLabel" xml:space="preserve"><value>Koniec godzin ciszy (HH:mm)</value></data>
@@ -123,4 +131,180 @@
   <data name="AboutUpdateCriticalFormat" xml:space="preserve"><value>Wymagana jest krytyczna zweryfikowana aktualizacja {0}.</value></data>
   <data name="AboutUpdateErrorFormat" xml:space="preserve"><value>Sprawdzanie aktualizacji nie powiodło się ({0}). Sprawdź sieć/proxy i spróbuj ponownie.</value></data>
   <data name="AboutOpenReleaseNotes" xml:space="preserve"><value>Informacje o wydaniu</value></data>
+
+  <data name="ActionHelp" xml:space="preserve"><value>Pomoc i FAQ</value></data>
+  <data name="HelpWindowTitle" xml:space="preserve"><value>Pomoc i rozwiązywanie problemów</value></data>
+  <data name="HelpHeaderTitle" xml:space="preserve"><value>Pomoc i rozwiązywanie problemów</value></data>
+  <data name="HelpHeaderSubtitle" xml:space="preserve"><value>Wyszukaj odpowiedzi dotyczące domeny Active Directory w Windows, powiadomień, zmiany hasła i aktualizacji.</value></data>
+  <data name="HelpSearchPlaceholder" xml:space="preserve"><value>Szukaj w FAQ i kodach diagnostycznych…</value></data>
+  <data name="HelpNoResults" xml:space="preserve"><value>Brak pasujących artykułów FAQ. Spróbuj innego słowa lub wyczyść filtr kategorii.</value></data>
+  <data name="HelpFocusedBanner" xml:space="preserve"><value>Zalecane</value></data>
+  <data name="HelpCauseHeading" xml:space="preserve"><value>Prawdopodobna przyczyna</value></data>
+  <data name="HelpStepsHeading" xml:space="preserve"><value>Co zrobić:</value></data>
+  <data name="HelpCopyCommand" xml:space="preserve"><value>Kopiuj polecenie</value></data>
+  <data name="HelpCommandCopied" xml:space="preserve"><value>Skopiowano</value></data>
+
+  <data name="HelpCategoryAll" xml:space="preserve"><value>Wszystkie</value></data>
+  <data name="HelpCategoryConnectivity" xml:space="preserve"><value>Łączność</value></data>
+  <data name="HelpCategoryPasswordChange" xml:space="preserve"><value>Zmiana hasła</value></data>
+  <data name="HelpCategoryNotifications" xml:space="preserve"><value>Powiadomienia</value></data>
+  <data name="HelpCategoryUpdates" xml:space="preserve"><value>Aktualizacje</value></data>
+  <data name="HelpCategoryGeneral" xml:space="preserve"><value>Ogólne</value></data>
+
+  <data name="HelpActionOpenWindowsNotifications" xml:space="preserve"><value>Powiadomienia Windows</value></data>
+  <data name="HelpActionOpenWindowsSignIn" xml:space="preserve"><value>Opcje logowania Windows</value></data>
+  <data name="HelpActionOpenWindowsStartup" xml:space="preserve"><value>Aplikacje startowe Windows</value></data>
+  <data name="HelpActionOpenAppSettings" xml:space="preserve"><value>Ustawienia aplikacji</value></data>
+  <data name="HelpActionOpenLogs" xml:space="preserve"><value>Otwórz Logi</value></data>
+  <data name="HelpActionCheckNow" xml:space="preserve"><value>Sprawdź teraz</value></data>
+
+  <data name="FaqDcStuckTitle" xml:space="preserve"><value>Przekroczono czas wykrywania kontrolera domeny w sieci firmowej</value></data>
+  <data name="FaqDcStuckSummary" xml:space="preserve"><value>Jesteś w sieci firmowej lub na VPN, ale Windows nadal nie widzi kontrolera domeny (PM-AD-004).</value></data>
+  <data name="FaqDcStuckCause" xml:space="preserve"><value>Usługa Netlogon lub pamięć podręczna DNS mogła utknąć w stanie offline po wybudzeniu komputera lub zmianie sieci.</value></data>
+  <data name="FaqDcStuckStep1" xml:space="preserve"><value>Upewnij się, że tunel VPN jest aktywny i firmowy DNS rozwiązuje wewnętrzne adresy.</value></data>
+  <data name="FaqDcStuckStep2" xml:space="preserve"><value>Uruchom poniższe bezpieczne polecenie diagnostyczne w Wierszu polecenia, aby sprawdzić widoczność kontrolera domeny.</value></data>
+  <data name="FaqDcStuckStep3" xml:space="preserve"><value>Kliknij Sprawdź teraz w PasswordMonitor, aby odświeżyć stan hasła.</value></data>
+  <data name="FaqDcStuckKeywords" xml:space="preserve"><value>PM-AD-004 timeout netlogon dns kontroler domeny offline uspienie wybudzenie</value></data>
+  <data name="FaqDcStuckCmdExplanation" xml:space="preserve"><value>Polecenie tylko do odczytu sprawdzające wykrywanie kontrolera domeny:</value></data>
+  <data name="FaqDcStuckCmdSafety" xml:space="preserve"><value>Polecenie niczego nie modyfikuje w systemie.</value></data>
+  <data name="FaqDcStuckCmdFollowUp" xml:space="preserve"><value>Jeśli zwróci błąd, rozłącz i połącz ponownie VPN lub skontaktuj się ze wsparciem IT.</value></data>
+
+  <data name="FaqVpnUnreachableTitle" xml:space="preserve"><value>Domena niedostępna lub rozłączony VPN (PM-AD-003 / PM-PWD-003)</value></data>
+  <data name="FaqVpnUnreachableSummary" xml:space="preserve"><value>PasswordMonitor nie może obecnie połączyć się z kontrolerem domeny Active Directory.</value></data>
+  <data name="FaqVpnUnreachableCause" xml:space="preserve"><value>Odczyt statusu i zmiana hasła w Active Directory wymagają połączenia z siecią biurową lub firmowym VPN.</value></data>
+  <data name="FaqVpnUnreachableStep1" xml:space="preserve"><value>Połącz się z firmowym Wi-Fi/LAN lub uruchom klienta VPN.</value></data>
+  <data name="FaqVpnUnreachableStep2" xml:space="preserve"><value>Odczekaj kilka sekund na ustabilizowanie trasowania VPN i DNS.</value></data>
+  <data name="FaqVpnUnreachableStep3" xml:space="preserve"><value>Kliknij Sprawdź teraz w PasswordMonitor.</value></data>
+  <data name="FaqVpnUnreachableKeywords" xml:space="preserve"><value>PM-AD-003 PM-PWD-003 vpn offline domena nieosiagalna siec firmowa</value></data>
+
+  <data name="FaqNotJoinedTitle" xml:space="preserve"><value>Nie wykryto domeny Active Directory lub konto wyłącznie chmurowe (PM-AD-001 / PM-AD-002)</value></data>
+  <data name="FaqNotJoinedSummary" xml:space="preserve"><value>Komputer nie jest przyłączony do klasycznej domeny Active Directory lub korzysta z konta wyłącznie chmurowego Entra ID.</value></data>
+  <data name="FaqNotJoinedCause" xml:space="preserve"><value>Wersja 1.0 obsługuje klasyczne Active Directory oraz konta hybrydowe z dostępem do lokalnego kontrolera domeny.</value></data>
+  <data name="FaqNotJoinedStep1" xml:space="preserve"><value>Uruchom poniższe polecenie, aby sprawdzić czy parametr DomainJoined ma wartość YES.</value></data>
+  <data name="FaqNotJoinedStep2" xml:space="preserve"><value>Upewnij się, że jesteś zalogowany na firmowe konto domenowe, a nie na konto lokalne.</value></data>
+  <data name="FaqNotJoinedStep3" xml:space="preserve"><value>Dla kont wyłącznie chmurowych Entra ID wygasaniem hasła zarządzają polityki Microsoft 365.</value></data>
+  <data name="FaqNotJoinedKeywords" xml:space="preserve"><value>PM-AD-001 PM-AD-002 grupa robocza konto lokalne entra azure ad domena</value></data>
+  <data name="FaqNotJoinedCmdExplanation" xml:space="preserve"><value>Polecenie tylko do odczytu sprawdzające przyłączenie urządzenia do domeny i Entra ID:</value></data>
+  <data name="FaqNotJoinedCmdSafety" xml:space="preserve"><value>Polecenie wyświetla jedynie diagnostykę i niczego nie zmienia.</value></data>
+  <data name="FaqNotJoinedCmdFollowUp" xml:space="preserve"><value>Sprawdź wartość pola DomainJoined w sekcji Device State.</value></data>
+
+  <data name="FaqCredsExpiredTitle" xml:space="preserve"><value>Hasło wygasło, wymagana zmiana lub konto zablokowane (PM-PWD-004)</value></data>
+  <data name="FaqCredsExpiredSummary" xml:space="preserve"><value>Twoje konto domenowe wymaga natychmiastowej zmiany hasła lub zostało zablokowane.</value></data>
+  <data name="FaqCredsExpiredCause" xml:space="preserve"><value>Zbyt wiele błędnych prób logowania lub wygasłe hasło uniemożliwiają standardowe odświeżanie w tle.</value></data>
+  <data name="FaqCredsExpiredStep1" xml:space="preserve"><value>Jeśli konto jest zablokowane, odczekaj czas blokady w domenie lub poproś IT Helpdesk o odblokowanie.</value></data>
+  <data name="FaqCredsExpiredStep2" xml:space="preserve"><value>Jeśli hasło wygasło w sieci firmowej/VPN, użyj Ctrl+Alt+Del i wybierz Zmień hasło.</value></data>
+  <data name="FaqCredsExpiredStep3" xml:space="preserve"><value>Po aktualizacji hasła kliknij Sprawdź teraz w PasswordMonitor.</value></data>
+  <data name="FaqCredsExpiredKeywords" xml:space="preserve"><value>PM-PWD-004 zablokowane wygasle konto zmiana przy logowaniu</value></data>
+
+  <data name="FaqStaleCacheTitle" xml:space="preserve"><value>Wyświetlany stan z pamięci podręcznej (tryb offline)</value></data>
+  <data name="FaqStaleCacheSummary" xml:space="preserve"><value>PasswordMonitor pokazuje ostatni zapamiętany status z lokalnej pamięci podręcznej podczas pracy offline.</value></data>
+  <data name="FaqStaleCacheCause" xml:space="preserve"><value>Gdy kontroler domeny jest nieosiągalny, aplikacja bezpiecznie wyświetla ostatni poprawnie odczytany wynik.</value></data>
+  <data name="FaqStaleCacheStep1" xml:space="preserve"><value>Sprawdź datę Ostatnie sprawdzenie, aby ocenić aktualność danych z pamięci podręcznej.</value></data>
+  <data name="FaqStaleCacheStep2" xml:space="preserve"><value>Połącz się z siecią firmową lub VPN, aby pobrać bieżący stan z Active Directory.</value></data>
+  <data name="FaqStaleCacheStep3" xml:space="preserve"><value>Po połączeniu kliknij Sprawdź teraz.</value></data>
+  <data name="FaqStaleCacheKeywords" xml:space="preserve"><value>PM-CACHE-001 offline pamiec podreczna cache nieaktualne</value></data>
+
+  <data name="FaqPwdPolicyTitle" xml:space="preserve"><value>Nowe hasło odrzucone przez politykę domeny (PM-PWD-002)</value></data>
+  <data name="FaqPwdPolicySummary" xml:space="preserve"><value>Kontroler domeny Active Directory odrzucił proponowane nowe hasło.</value></data>
+  <data name="FaqPwdPolicyCause" xml:space="preserve"><value>Hasło może nie spełniać wymogów długości, złożoności, historii haseł lub minimalnego wieku hasła.</value></data>
+  <data name="FaqPwdPolicyStep1" xml:space="preserve"><value>Użyj nowego, nieużywanego wcześniej hasła z wielkimi i małymi literami, cyframi oraz znakami specjalnymi.</value></data>
+  <data name="FaqPwdPolicyStep2" xml:space="preserve"><value>Unikaj umieszczania w haśle swojego loginu lub imienia i nazwiska.</value></data>
+  <data name="FaqPwdPolicyStep3" xml:space="preserve"><value>Jeśli zmieniałeś hasło w ciągu ostatnich 24 godzin, odczekaj do zakończenia minimalnego wieku hasła w domenie.</value></data>
+  <data name="FaqPwdPolicyKeywords" xml:space="preserve"><value>PM-PWD-002 polityka zlozonosc dlugosc historia za wczesnie minimalny wiek</value></data>
+
+  <data name="FaqPwdCurrentInvalidTitle" xml:space="preserve"><value>Odrzucone obecne hasło lub brak uprawnień (PM-PWD-001 / PM-PWD-005)</value></data>
+  <data name="FaqPwdCurrentInvalidSummary" xml:space="preserve"><value>Kontroler domeny odrzucił obecne hasło lub konto nie ma uprawnień do samodzielnej zmiany.</value></data>
+  <data name="FaqPwdCurrentInvalidCause" xml:space="preserve"><value>Przyczyną może być literówka, Caps Lock, układ klawiatury lub blokada zmiany hasła na koncie AD.</value></data>
+  <data name="FaqPwdCurrentInvalidStep1" xml:space="preserve"><value>Sprawdź Caps Lock oraz układ klawiatury i wpisz obecne hasło domenowe ponownie.</value></data>
+  <data name="FaqPwdCurrentInvalidStep2" xml:space="preserve"><value>Nie powtarzaj błędnych prób wielokrotnie, aby nie zablokować konta domenowego.</value></data>
+  <data name="FaqPwdCurrentInvalidStep3" xml:space="preserve"><value>Przy kodzie PM-PWD-005 poproś IT o sprawdzenie uprawnień zmiany hasła na koncie AD.</value></data>
+  <data name="FaqPwdCurrentInvalidKeywords" xml:space="preserve"><value>PM-PWD-001 PM-PWD-005 bledne obecne haslo brak uprawnien</value></data>
+
+  <data name="FaqPwdChangeFailedTitle" xml:space="preserve"><value>Zmiana hasła nie powiodła się lub przekroczyła czas (PM-PWD-010)</value></data>
+  <data name="FaqPwdChangeFailedSummary" xml:space="preserve"><value>Operacja zmiany hasła domenowego nie zakończyła się poprawnie.</value></data>
+  <data name="FaqPwdChangeFailedCause" xml:space="preserve"><value>Mogło dojść do chwilowego zerwania połączenia VPN lub przekroczenia limitu czasu odpowiedzi kontrolera domeny.</value></data>
+  <data name="FaqPwdChangeFailedStep1" xml:space="preserve"><value>Sprawdź stabilność połączenia z siecią firmową lub VPN.</value></data>
+  <data name="FaqPwdChangeFailedStep2" xml:space="preserve"><value>Otwórz Logi, aby odczytać dokładny kod PM-PWD (bez zapisywania żadnych haseł).</value></data>
+  <data name="FaqPwdChangeFailedStep3" xml:space="preserve"><value>Spróbuj ponownie lub skorzystaj z natywnego Ctrl+Alt+Del -&gt; Zmień hasło.</value></data>
+  <data name="FaqPwdChangeFailedKeywords" xml:space="preserve"><value>PM-PWD-010 blad zmiany hasla timeout przerwane</value></data>
+
+  <data name="FaqPostChangeSsoTitle" xml:space="preserve"><value>Logowanie Windows, VPN lub aplikacje firmowe nadal proszą o stare hasło</value></data>
+  <data name="FaqPostChangeSsoSummary" xml:space="preserve"><value>Po zmianie hasła w AD lokalne poświadczenia Windows i sesje SSO wymagają szybkiego odświeżenia.</value></data>
+  <data name="FaqPostChangeSsoCause" xml:space="preserve"><value>Windows odświeża lokalne poświadczenia podczas blokady i odblokowania w sieci firmowej. PasswordMonitor nigdy nie modyfikuje Menedżera poświadczeń Windows.</value></data>
+  <data name="FaqPostChangeSsoStep1" xml:space="preserve"><value>Pozostań połączony z siecią firmową lub VPN.</value></data>
+  <data name="FaqPostChangeSsoStep2" xml:space="preserve"><value>Naciśnij Win+L, aby zablokować Windows, a następnie odblokuj komputer nowym hasłem.</value></data>
+  <data name="FaqPostChangeSsoStep3" xml:space="preserve"><value>Połącz ponownie VPN lub zaloguj się ponownie w aplikacjach Microsoft 365 / przeglądarce, jeśli poproszą.</value></data>
+  <data name="FaqPostChangeSsoKeywords" xml:space="preserve"><value>sso poswiadczenia win+l blokada odblokowanie vpn menedzer poswiadczen kerberos</value></data>
+
+  <data name="FaqNotifPermissionTitle" xml:space="preserve"><value>Powiadomienia Windows się nie pojawiają</value></data>
+  <data name="FaqNotifPermissionSummary" xml:space="preserve"><value>Powiadomienia mogą być wyciszone w ustawieniach Windows lub przez tryb Nie przeszkadzać / Skupienie.</value></data>
+  <data name="FaqNotifPermissionCause" xml:space="preserve"><value>System Windows blokuje komunikaty, gdy powiadomienia aplikacji są wyłączone lub aktywne jest Skupienie.</value></data>
+  <data name="FaqNotifPermissionStep1" xml:space="preserve"><value>Otwórz ustawienia Powiadomień Windows i włącz powiadomienia dla PasswordMonitor.</value></data>
+  <data name="FaqNotifPermissionStep2" xml:space="preserve"><value>Sprawdź, czy tryb Nie przeszkadzać nie wycisza powiadomień w godzinach pracy.</value></data>
+  <data name="FaqNotifPermissionStep3" xml:space="preserve"><value>Użyj przycisku Testuj powiadomienie w Ustawienia -&gt; Powiadomienia.</value></data>
+  <data name="FaqNotifPermissionKeywords" xml:space="preserve"><value>powiadomienia toast skupienie nie przeszkadzać brak alertu</value></data>
+
+  <data name="FaqStartupDisabledTitle" xml:space="preserve"><value>Aplikacja nie uruchamia się automatycznie po zalogowaniu do Windows</value></data>
+  <data name="FaqStartupDisabledSummary" xml:space="preserve"><value>Automatyczne sprawdzanie w tle wymaga włączenia autostartu dla bieżącego użytkownika.</value></data>
+  <data name="FaqStartupDisabledCause" xml:space="preserve"><value>Autostart może być wyłączony w Ustawieniach aplikacji lub w Aplikacjach startowych systemu Windows.</value></data>
+  <data name="FaqStartupDisabledStep1" xml:space="preserve"><value>Otwórz Ustawienia -&gt; Ogólne i zaznacz Uruchamiaj automatycznie po zalogowaniu do Windows.</value></data>
+  <data name="FaqStartupDisabledStep2" xml:space="preserve"><value>Kliknij Zapisz — wpis startowy jest zapisywany per użytkownik bez praw administratora.</value></data>
+  <data name="FaqStartupDisabledStep3" xml:space="preserve"><value>Sprawdź w Aplikacjach startowych Windows, czy PasswordMonitor jest włączony.</value></data>
+  <data name="FaqStartupDisabledKeywords" xml:space="preserve"><value>autostart uruchomienie logowanie tlo aplikacje startowe</value></data>
+
+  <data name="FaqNotifScheduleTitle" xml:space="preserve"><value>Dlaczego przypomnienie nie pojawiło się teraz?</value></data>
+  <data name="FaqNotifScheduleSummary" xml:space="preserve"><value>Automatyczne alerty respektują próg ostrzegania, Godziny ciszy, 3-godzinną drzemkę i limit raz dziennie.</value></data>
+  <data name="FaqNotifScheduleCause" xml:space="preserve"><value>Aplikacja nie przeszkadza poza progiem ostrzegania, w Godzinach ciszy, w trakcie drzemki ani gdy alert już dziś się pojawił.</value></data>
+  <data name="FaqNotifScheduleStep1" xml:space="preserve"><value>Sprawdź Próg ostrzegania, Godzinę codziennego powiadomienia i Godziny ciszy w Ustawienia -&gt; Powiadomienia.</value></data>
+  <data name="FaqNotifScheduleStep2" xml:space="preserve"><value>Kliknij Sprawdź teraz, aby natychmiast sprawdzić stan (ręczne sprawdzenie omija drzemkę i Godziny ciszy).</value></data>
+  <data name="FaqNotifScheduleStep3" xml:space="preserve"><value>Pamiętaj, że zaplanowana codzienna godzina powiadomienia zawsze nadpisuje aktywną drzemkę.</value></data>
+  <data name="FaqNotifScheduleKeywords" xml:space="preserve"><value>godziny ciszy drzemka harmonogram prog wyciszone powiadomienie</value></data>
+
+  <data name="FaqUpdateNetworkTitle" xml:space="preserve"><value>Błąd sprawdzania aktualizacji przez sieć lub proxy firmowe (PM-UPD-001)</value></data>
+  <data name="FaqUpdateNetworkSummary" xml:space="preserve"><value>PasswordMonitor nie mógł połączyć się z GitHub Releases w celu sprawdzenia aktualizacji.</value></data>
+  <data name="FaqUpdateNetworkCause" xml:space="preserve"><value>Brak internetu, zapora firmowa lub proxy inspekcyjne TLS mogą blokować zapytania HTTPS do GitHuba.</value></data>
+  <data name="FaqUpdateNetworkStep1" xml:space="preserve"><value>Sprawdź dostęp HTTPS do github.com i api.github.com.</value></data>
+  <data name="FaqUpdateNetworkStep2" xml:space="preserve"><value>Sprawdzanie w tle ponawia próbę po godzinie przy błędzie (a po sukcesie sprawdza najwyżej raz na 24 godziny).</value></data>
+  <data name="FaqUpdateNetworkStep3" xml:space="preserve"><value>Otwórz Logi, aby sprawdzić kod PM-UPD-001.</value></data>
+  <data name="FaqUpdateNetworkKeywords" xml:space="preserve"><value>PM-UPD-001 aktualizacja siec proxy zapora github tls 24h</value></data>
+
+  <data name="FaqUpdateVerificationTitle" xml:space="preserve"><value>Aktualizacja odrzucona przez weryfikację podpisu lub skrótu (PM-UPD-002 / PM-UPD-003 / PM-UPD-004)</value></data>
+  <data name="FaqUpdateVerificationSummary" xml:space="preserve"><value>PasswordMonitor odmówił instalacji pakietu, który nie przeszedł weryfikacji kryptograficznej.</value></data>
+  <data name="FaqUpdateVerificationCause" xml:space="preserve"><value>Każde wydanie wymaga poprawnego podpisu Ed25519 manifestu, skrótu SHA-256, zgodnego wydawcy oraz nowszej wersji.</value></data>
+  <data name="FaqUpdateVerificationStep1" xml:space="preserve"><value>Nie omijaj weryfikacji ani nie instaluj niezweryfikowanych plików z nieoficjalnych źródeł.</value></data>
+  <data name="FaqUpdateVerificationStep2" xml:space="preserve"><value>Odczekaj kilka minut i ponów próbę na wypadek uszkodzonej kopii w firmowym proxy.</value></data>
+  <data name="FaqUpdateVerificationStep3" xml:space="preserve"><value>Sprawdź Logi i zgłoś powtarzający się błąd przez oficjalne repozytorium GitHub.</value></data>
+  <data name="FaqUpdateVerificationKeywords" xml:space="preserve"><value>PM-UPD-002 PM-UPD-003 PM-UPD-004 podpis ed25519 sha256 downgrade manifest</value></data>
+
+  <data name="FaqUpdateInstallTitle" xml:space="preserve"><value>Instalacja aktualizacji nie powiodła się (PM-UPD-005)</value></data>
+  <data name="FaqUpdateInstallSummary" xml:space="preserve"><value>Zweryfikowany pakiet aktualizacji nie mógł zostać zainstalowany.</value></data>
+  <data name="FaqUpdateInstallCause" xml:space="preserve"><value>Zablokowane pliki, zbyt stara kompilacja Windows lub przerwane wdrożenie pakietu mogły zatrzymać instalację.</value></data>
+  <data name="FaqUpdateInstallStep1" xml:space="preserve"><value>Zamknij otwarte okna dialogowe PasswordMonitor i ponów aktualizację z okna O aplikacji.</value></data>
+  <data name="FaqUpdateInstallStep2" xml:space="preserve"><value>Upewnij się, że wersja Windows spełnia minimalne wymagania wydania.</value></data>
+  <data name="FaqUpdateInstallStep3" xml:space="preserve"><value>Sprawdź Logi pod kątem PM-UPD-005 lub pobierz oficjalne wydanie z GitHub Releases.</value></data>
+  <data name="FaqUpdateInstallKeywords" xml:space="preserve"><value>PM-UPD-005 instalacja msix pakiet blad wersja</value></data>
+
+  <data name="FaqWorkdayHolidaysTitle" xml:space="preserve"><value>Jak działa przesuwanie powiadomień o weekendy i święta?</value></data>
+  <data name="FaqWorkdayHolidaysSummary" xml:space="preserve"><value>Gdy pierwszy dzień przypomnienia wypada w weekend lub święto ustawowe, aplikacja powiadamia wcześniej w dzień roboczy.</value></data>
+  <data name="FaqWorkdayHolidaysCause" xml:space="preserve"><value>Wszystkie kalendarze świąt (PL, US, GB, DE, CZ, SK, HU i Tylko weekendy) są liczone w 100% offline bez zapytań sieciowych.</value></data>
+  <data name="FaqWorkdayHolidaysStep1" xml:space="preserve"><value>Otwórz Ustawienia -&gt; Powiadomienia i pozostaw włączony przełącznik Uwzględniaj weekendy i święta.</value></data>
+  <data name="FaqWorkdayHolidaysStep2" xml:space="preserve"><value>Rozwiń Własne ustawienia świąt i bufora, aby wybrać kalendarz kraju lub Tylko weekendy.</value></data>
+  <data name="FaqWorkdayHolidaysStep3" xml:space="preserve"><value>Ustaw dodatkowy zapas dni roboczych (0–5, domyślnie 1), aby dostosować wyprzedzenie przypomnień.</value></data>
+  <data name="FaqWorkdayHolidaysKeywords" xml:space="preserve"><value>swieta weekendy dzien roboczy bufor wigilia wielkanoc kalendarz offline</value></data>
+
+  <data name="FaqExportLogsTitle" xml:space="preserve"><value>Jak bezpiecznie pobrać i przekazać logi diagnostyczne</value></data>
+  <data name="FaqExportLogsSummary" xml:space="preserve"><value>Wyeksportuj zanonimizowane logi dla wsparcia IT bez ujawniania haseł ani danych firmowych.</value></data>
+  <data name="FaqExportLogsCause" xml:space="preserve"><value>Logi są zapisywane lokalnie z uprawnieniami tylko dla właściciela, a e-maile, loginy, ścieżki LDAP i sekrety są automatycznie maskowane.</value></data>
+  <data name="FaqExportLogsStep1" xml:space="preserve"><value>Otwórz Logi (Ctrl+L) z głównego okna lub ikony w zasobniku systemowym.</value></data>
+  <data name="FaqExportLogsStep2" xml:space="preserve"><value>Kliknij Eksportuj, aby zapisać oczyszczoną kopię, lub Pokaż w Eksploratorze, aby otworzyć folder logów.</value></data>
+  <data name="FaqExportLogsStep3" xml:space="preserve"><value>Przed załączeniem pliku do zgłoszenia IT lub na GitHubie przejrzyj jego treść.</value></data>
+  <data name="FaqExportLogsKeywords" xml:space="preserve"><value>logi eksport eksplorator prywatnosc pii wsparcie diagnostyka ctrl+l</value></data>
+
+  <data name="SettingsTabHelp" xml:space="preserve"><value>Pomoc</value></data>
+  <data name="SettingsHelpHeading" xml:space="preserve"><value>Pomoc i rozwiązywanie problemów</value></data>
+  <data name="SettingsHelpDescription" xml:space="preserve"><value>Przeglądaj instrukcje offline dotyczące łączności z Active Directory, powiadomień, przesunięć świątecznych, zmiany hasła i logów diagnostycznych (lub naciśnij F1 w dowolnym momencie).</value></data>
+  <data name="SettingsHelpOpenCenter" xml:space="preserve"><value>Otwórz Centrum Pomocy i FAQ</value></data>
+  <data name="SettingsHelpNotificationsGuide" xml:space="preserve"><value>Poradnik powiadomień i godzin ciszy</value></data>
+  <data name="SettingsHelpWorkdayGuide" xml:space="preserve"><value>Jak działają weekendy i święta</value></data>
+  <data name="SettingsHelpLogsGuide" xml:space="preserve"><value>Jak bezpiecznie pobrać logi dla wsparcia IT</value></data>
 </root>

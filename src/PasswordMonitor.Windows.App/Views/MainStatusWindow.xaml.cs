@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Input;
 using PasswordMonitor.Windows.App.Services;
 using PasswordMonitor.Windows.Core;
 using PasswordMonitor.Windows.Core.Domain;
+using PasswordMonitor.Windows.Core.Help;
 using PasswordMonitor.Windows.Core.State;
 using Windows.System;
 
@@ -16,8 +17,10 @@ public sealed partial class MainStatusWindow : Window
     private readonly Action _openPasswordChangeAction;
     private readonly Action _openSettingsAction;
     private readonly Action _openLogsAction;
+    private readonly Action<TroubleshootingDestination> _openHelpAction;
     private readonly Action _openAboutAction;
     private readonly Action _quitAction;
+    private AppSemanticState? _lastState;
 
     public MainStatusWindow(
         LocalizationService localization,
@@ -25,6 +28,7 @@ public sealed partial class MainStatusWindow : Window
         Action openPasswordChangeAction,
         Action openSettingsAction,
         Action openLogsAction,
+        Action<TroubleshootingDestination> openHelpAction,
         Action openAboutAction,
         Action quitAction)
     {
@@ -33,6 +37,7 @@ public sealed partial class MainStatusWindow : Window
         _openPasswordChangeAction = openPasswordChangeAction;
         _openSettingsAction = openSettingsAction;
         _openLogsAction = openLogsAction;
+        _openHelpAction = openHelpAction;
         _openAboutAction = openAboutAction;
         _quitAction = quitAction;
 
@@ -43,6 +48,7 @@ public sealed partial class MainStatusWindow : Window
 
     public void RenderState(AppSemanticState state)
     {
+        _lastState = state;
         StatusHeadlineText.Text = ResolveStatusHeadline(state.StatusKind);
         HeroCountdownText.Text = state.RemainingUnit.HasValue
             ? _localization.FormatRemainingUnit(state.RemainingUnit.Value)
@@ -95,6 +101,7 @@ public sealed partial class MainStatusWindow : Window
         ChangePasswordButton.Content = _localization.GetString("ActionChangePassword");
         SettingsButton.Content = _localization.GetString("ActionSettings");
         LogsButton.Content = _localization.GetString("ActionLogs");
+        HelpButton.Content = _localization.GetString("ActionHelp");
         AboutButton.Content = _localization.GetString("ActionAbout");
         QuitButton.Content = _localization.GetString("ActionQuit");
 
@@ -119,7 +126,26 @@ public sealed partial class MainStatusWindow : Window
                 _openLogsAction();
             };
             root.KeyboardAccelerators.Add(openLogsShortcut);
+
+            var openHelpShortcut = new KeyboardAccelerator
+            {
+                Key = VirtualKey.F1
+            };
+            openHelpShortcut.Invoked += (_, args) =>
+            {
+                args.Handled = true;
+                OpenContextualHelp();
+            };
+            root.KeyboardAccelerators.Add(openHelpShortcut);
         }
+    }
+
+    private void OpenContextualHelp()
+    {
+        TroubleshootingDestination destination = _lastState is not null
+            ? TroubleshootingClassifier.AssessAppState(_lastState).Destination ?? TroubleshootingDestination.GeneralFaq
+            : TroubleshootingDestination.GeneralFaq;
+        _openHelpAction(destination);
     }
 
     private string ResolveStatusHeadline(AppStatusKind kind) => kind switch
@@ -144,6 +170,7 @@ public sealed partial class MainStatusWindow : Window
     private void OnChangePasswordClicked(object sender, RoutedEventArgs e) => _openPasswordChangeAction();
     private void OnOpenSettingsClicked(object sender, RoutedEventArgs e) => _openSettingsAction();
     private void OnOpenLogsClicked(object sender, RoutedEventArgs e) => _openLogsAction();
+    private void OnOpenHelpClicked(object sender, RoutedEventArgs e) => OpenContextualHelp();
     private void OnOpenAboutClicked(object sender, RoutedEventArgs e) => _openAboutAction();
     private void OnQuitClicked(object sender, RoutedEventArgs e) => _quitAction();
 }

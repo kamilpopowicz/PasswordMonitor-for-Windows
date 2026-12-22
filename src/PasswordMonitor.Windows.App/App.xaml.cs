@@ -4,6 +4,7 @@ using PasswordMonitor.Windows.App.Shell;
 using PasswordMonitor.Windows.App.Views;
 using PasswordMonitor.Windows.Core.Diagnostics;
 using PasswordMonitor.Windows.Core.Directory;
+using PasswordMonitor.Windows.Core.Help;
 using PasswordMonitor.Windows.Core.Notifications;
 using PasswordMonitor.Windows.Core.PasswordChange;
 using PasswordMonitor.Windows.Core.Settings;
@@ -31,6 +32,7 @@ public partial class App : Application
     private IPasswordChangeService? _passwordChangeService;
     private LocalizationService? _localization;
     private ThemeService? _themeService;
+    private HelpRouter? _helpRouter;
     private WindowCoordinator? _windowCoordinator;
     private TrayIconController? _trayController;
     private MainStatusWindow? _mainWindow;
@@ -39,6 +41,7 @@ public partial class App : Application
     private AppSettings _settings = AppSettings.Defaults;
     private NotificationPersistedState _notificationState = new();
     private AppSemanticState? _currentState;
+    private CoordinatedStatusResult? _lastStatusResult;
     private DateTimeOffset? _lastPasswordSetUtc;
 
     public App()
@@ -76,11 +79,13 @@ public partial class App : Application
         _themeService = new ThemeService();
         _themeService.ApplyTheme(ParseThemeMode(_settings.ThemeMode), []);
         _windowCoordinator = new WindowCoordinator(_themeService);
+        _helpRouter = new HelpRouter();
+        _helpRouter.NavigationRequested += (_, destination) => OpenHelpWindow(destination);
 
         _logger.Log(
             LogSeverity.Info,
             "Settings",
-            $"Settings loaded at launch: threshold={_settings.WarningThresholdDays}d, notify={_settings.NotificationTime}, quiet={_settings.QuietHoursStart}-{_settings.QuietHoursEnd}, autoUpdate={_settings.AutomaticUpdateChecks}.");
+            $"Settings loaded at launch: threshold={_settings.WarningThresholdDays}d, workdayShift={_settings.WorkdayShiftEnabled}, holidayRegion={_settings.WorkdayHolidayRegion}, workdayBuffer={_settings.WorkdayExtraBuffer}, notify={_settings.NotificationTime}, quiet={_settings.QuietHoursStart}-{_settings.QuietHoursEnd}, autoUpdate={_settings.AutomaticUpdateChecks}.");
 
         OpenMainStatusWindow();
 
@@ -92,6 +97,7 @@ public partial class App : Application
                 OpenPasswordChange: OpenPasswordChangeWindow,
                 OpenSettings: OpenSettingsWindow,
                 OpenLogs: OpenLogsWindow,
+                OpenHelp: () => _helpRouter?.OpenGeneralFaq(),
                 OpenAbout: OpenAboutWindow,
                 QuitApp: QuitApplication));
         _trayController.Initialize(_localization.GetString("AppTitle"));
@@ -119,6 +125,7 @@ public partial class App : Application
                     OpenPasswordChangeWindow,
                     OpenSettingsWindow,
                     OpenLogsWindow,
+                    dest => _helpRouter?.Open(dest),
                     OpenAboutWindow,
                     QuitApplication);
                 return _mainWindow;
@@ -153,7 +160,8 @@ public partial class App : Application
                 ApplySavedSettings,
                 OpenTestExpirationAlert,
                 OpenAboutWindow,
-                DeleteAllLocalData));
+                DeleteAllLocalData,
+                dest => _helpRouter?.Open(dest)));
     }
 
     private void OpenLogsWindow()
@@ -181,7 +189,8 @@ public partial class App : Application
                 _passwordChangeService,
                 _localization,
                 () => _lastPasswordSetUtc,
-                () => RefreshPasswordStatusAsync(NotificationCheckReason.Automatic)));
+                () => RefreshPasswordStatusAsync(NotificationCheckReason.Automatic),
+                topic => _helpRouter?.Open(topic)));
     }
 
     private void OpenAboutWindow()
@@ -202,9 +211,33 @@ public partial class App : Application
                         _aboutWindow?.RenderUpdateState(UpdateBannerState.UpToDate, null, null);
                         return Task.CompletedTask;
                     },
-                    OpenLogsWindow);
+                    OpenLogsWindow,
+                    dest => _helpRouter?.Open(dest));
                 return _aboutWindow;
             });
+    }
+
+    private void OpenHelpWindow(TroubleshootingDestination destination)
+    {
+        if (_windowCoordinator is null || _localization is null || _helpRouter is null)
+        {
+            return;
+        }
+
+        Window win = _windowCoordinator.ShowOrActivate(
+            AppWindowKind.HelpCenter,
+            () => new HelpCenterWindow(
+                _localization,
+                _helpRouter,
+                new HelpQuickActionHandlers(
+                    OpenAppSettings: OpenSettingsWindow,
+                    OpenLogs: OpenLogsWindow,
+                    CheckPasswordNow: () => _ = RefreshPasswordStatusAsync(NotificationCheckReason.CheckNow))));
+
+        if (win is HelpCenterWindow help)
+        {
+            help.NavigateTo(destination);
+        }
     }
 
     private void OpenTestExpirationAlert()
@@ -247,6 +280,22 @@ public partial class App : Application
         {
             _themeService.ApplyTheme(ParseThemeMode(updated.ThemeMode), _windowCoordinator.OpenWindows);
         }
+
+        if (_lastStatusResult is not null)
+        {
+            UpdateAndRender(new AppStateInput(
+                IdentityMode: _lastStatusResult.IdentityMode,
+                IsChecking: false,
+                DomainReachabilityConfirmed: _lastStatusResult.DomainReachabilityConfirmed,
+                Snapshot: _lastStatusResult.Snapshot,
+                WarningThresholdDays: _settings.WarningThresholdDays,
+                UpdateBanner: UpdateBannerState.None,
+                AvailableUpdateVersion: null,
+                DiagnosticCode: _lastStatusResult.DiagnosticCode,
+                IsFatalError: false,
+                ReferenceUtc: DateTimeOffset.UtcNow,
+                WorkdayConfig: _settings.ToWorkdayAlertConfig()));
+        }
     }
 
     private void DeleteAllLocalData()
@@ -274,12 +323,14 @@ public partial class App : Application
             AvailableUpdateVersion: null,
             DiagnosticCode: null,
             IsFatalError: false,
-            ReferenceUtc: DateTimeOffset.UtcNow));
+            ReferenceUtc: DateTimeOffset.UtcNow,
+            WorkdayConfig: _settings.ToWorkdayAlertConfig()));
 
         CoordinatedStatusResult result = await _directoryCoordinator
             .RefreshAsync(_settings.MaxPasswordAgeDays)
             .ConfigureAwait(true);
 
+        _lastStatusResult = result;
         _lastPasswordSetUtc = result.Snapshot?.LastSetUtc;
 
         UpdateAndRender(new AppStateInput(
@@ -292,7 +343,8 @@ public partial class App : Application
             AvailableUpdateVersion: null,
             DiagnosticCode: result.DiagnosticCode,
             IsFatalError: false,
-            ReferenceUtc: DateTimeOffset.UtcNow));
+            ReferenceUtc: DateTimeOffset.UtcNow,
+            WorkdayConfig: _settings.ToWorkdayAlertConfig()));
 
         NotificationDecisionResult decision = NotificationDecisionEngine.Evaluate(new NotificationDecisionInput(
             Reason: reason,

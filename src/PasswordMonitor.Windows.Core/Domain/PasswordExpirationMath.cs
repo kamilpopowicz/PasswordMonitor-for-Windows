@@ -22,6 +22,39 @@ public static class PasswordExpirationMath
         return PasswordStatusSeverity.Healthy;
     }
 
+    public static int EffectiveWarningThreshold(
+        DateTimeOffset expirationDate,
+        int baseThreshold = 7,
+        WorkdayAlertConfig? workdayConfig = null,
+        TimeZoneInfo? timeZone = null,
+        CultureInfo? culture = null)
+    {
+        return HolidayCalendarProvider.EffectiveWarningThreshold(
+            expirationDate,
+            baseThreshold,
+            workdayConfig ?? WorkdayAlertConfig.Defaults,
+            timeZone,
+            culture);
+    }
+
+    public static PasswordStatusSeverity StatusSeverity(
+        DateTimeOffset expirationDate,
+        DateTimeOffset referenceDate,
+        int warningThreshold = 7,
+        WorkdayAlertConfig? workdayConfig = null,
+        TimeZoneInfo? timeZone = null,
+        CultureInfo? culture = null)
+    {
+        int remaining = DaysRemaining(expirationDate, referenceDate, timeZone);
+        int effectiveThreshold = EffectiveWarningThreshold(
+            expirationDate,
+            warningThreshold,
+            workdayConfig,
+            timeZone,
+            culture);
+        return StatusSeverity(remaining, effectiveThreshold);
+    }
+
     public static double RemainingProgress(
         DateTimeOffset lastSetDate,
         DateTimeOffset expiryDate,
