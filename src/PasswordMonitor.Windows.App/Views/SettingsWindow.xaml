@@ -6,7 +6,7 @@
   Title="Settings">
   <Grid Background="{ThemeResource PMWindowCanvasBrush}">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="168" />
+      <ColumnDefinition Width="196" />
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
 
@@ -24,10 +24,50 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Spacing="{StaticResource PMTightSpacing}">
-          <Button x:Name="GeneralTabButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnGeneralTabClicked" />
-          <Button x:Name="NotificationsTabButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnNotificationsTabClicked" />
-          <Button x:Name="DirectoryTabButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnDirectoryTabClicked" />
-          <Button x:Name="AdvancedTabButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="OnAdvancedTabClicked" />
+          <Button
+            x:Name="GeneralTabButton"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Left"
+            CornerRadius="{StaticResource PMControlCornerRadius}"
+            Click="OnGeneralTabClicked">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <FontIcon Glyph="&#xE713;" Width="20" FontSize="15" HorizontalAlignment="Center" Foreground="{ThemeResource PMTextSecondaryBrush}" />
+              <TextBlock x:Name="GeneralTabLabel" VerticalAlignment="Center" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            </StackPanel>
+          </Button>
+          <Button
+            x:Name="NotificationsTabButton"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Left"
+            CornerRadius="{StaticResource PMControlCornerRadius}"
+            Click="OnNotificationsTabClicked">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <FontIcon Glyph="&#xEA8F;" Width="20" FontSize="15" HorizontalAlignment="Center" Foreground="{ThemeResource PMTextSecondaryBrush}" />
+              <TextBlock x:Name="NotificationsTabLabel" VerticalAlignment="Center" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            </StackPanel>
+          </Button>
+          <Button
+            x:Name="DirectoryTabButton"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Left"
+            CornerRadius="{StaticResource PMControlCornerRadius}"
+            Click="OnDirectoryTabClicked">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <FontIcon Glyph="&#xE774;" Width="20" FontSize="15" HorizontalAlignment="Center" Foreground="{ThemeResource PMTextSecondaryBrush}" />
+              <TextBlock x:Name="DirectoryTabLabel" VerticalAlignment="Center" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            </StackPanel>
+          </Button>
+          <Button
+            x:Name="AdvancedTabButton"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Left"
+            CornerRadius="{StaticResource PMControlCornerRadius}"
+            Click="OnAdvancedTabClicked">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <FontIcon Glyph="&#xE90F;" Width="20" FontSize="15" HorizontalAlignment="Center" Foreground="{ThemeResource PMTextSecondaryBrush}" />
+              <TextBlock x:Name="AdvancedTabLabel" VerticalAlignment="Center" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+            </StackPanel>
+          </Button>
         </StackPanel>
 
         <StackPanel Grid.Row="1" Spacing="{StaticResource PMTightSpacing}">
@@ -39,8 +79,9 @@
             x:Name="HelpTabButton"
             HorizontalAlignment="Stretch"
             HorizontalContentAlignment="Left"
+            CornerRadius="{StaticResource PMControlCornerRadius}"
             Click="OnHelpTabClicked">
-            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
               <Border
                 Width="20"
                 Height="20"
@@ -80,6 +121,18 @@
             <TextBlock x:Name="ThemeLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
             <ComboBox x:Name="ThemeComboBox" Width="220" />
             <CheckBox x:Name="LaunchAtLoginCheckBox" />
+            <Border
+              Height="1"
+              Margin="0,4,0,4"
+              Background="{ThemeResource PMPanelStrokeBrush}" />
+            <StackPanel Spacing="{StaticResource PMTightSpacing}">
+              <ToggleSwitch x:Name="AdvancedModeToggle" Toggled="OnAdvancedModeToggled" />
+              <TextBlock
+                x:Name="AdvancedModeSubtitleText"
+                Foreground="{ThemeResource PMTextSecondaryBrush}"
+                Style="{ThemeResource CaptionTextBlockStyle}"
+                TextWrapping="Wrap" />
+            </StackPanel>
           </StackPanel>
 
           <!-- Notifications Tab -->
@@ -121,11 +174,16 @@
 
             <TextBlock x:Name="NotificationTimeLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
             <TextBox x:Name="NotificationTimeBox" Width="160" HorizontalAlignment="Left" />
-            <TextBlock x:Name="QuietHoursStartLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
-            <TextBox x:Name="QuietHoursStartBox" Width="160" HorizontalAlignment="Left" />
-            <TextBlock x:Name="QuietHoursEndLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
-            <TextBox x:Name="QuietHoursEndBox" Width="160" HorizontalAlignment="Left" />
-            <Button x:Name="TestNotificationButton" Click="OnTestNotificationClicked" />
+            <StackPanel
+              x:Name="AdvancedNotificationsSection"
+              Visibility="Collapsed"
+              Spacing="{StaticResource PMCardSpacing}">
+              <TextBlock x:Name="QuietHoursStartLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+              <TextBox x:Name="QuietHoursStartBox" Width="160" HorizontalAlignment="Left" />
+              <TextBlock x:Name="QuietHoursEndLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+              <TextBox x:Name="QuietHoursEndBox" Width="160" HorizontalAlignment="Left" />
+              <Button x:Name="TestNotificationButton" Click="OnTestNotificationClicked" />
+            </StackPanel>
           </StackPanel>
 
           <!-- Directory Tab -->

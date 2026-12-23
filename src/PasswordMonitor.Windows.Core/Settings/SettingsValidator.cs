@@ -89,7 +89,8 @@ public static class SettingsValidator
             AutomaticUpdateChecks: input.AutomaticUpdateChecks,
             WorkdayShiftEnabled: input.WorkdayShiftEnabled,
             WorkdayHolidayRegion: normalizedHolidayRegion,
-            WorkdayExtraBuffer: workdayBuffer);
+            WorkdayExtraBuffer: workdayBuffer,
+            AdvancedModeEnabled: input.AdvancedModeEnabled);
 
         return new SettingsValidationResult(normalized, errors);
     }
@@ -123,6 +124,7 @@ public static class SettingsValidator
         if (previous.WorkdayShiftEnabled != updated.WorkdayShiftEnabled) changed.Add(WorkdayAlertConfig.EnabledKey);
         if (!string.Equals(previous.WorkdayHolidayRegion, updated.WorkdayHolidayRegion, StringComparison.OrdinalIgnoreCase)) changed.Add(WorkdayAlertConfig.RegionKey);
         if (previous.WorkdayExtraBuffer != updated.WorkdayExtraBuffer) changed.Add(WorkdayAlertConfig.ExtraBufferKey);
+        if (previous.AdvancedModeEnabled != updated.AdvancedModeEnabled) changed.Add("advanced_mode_enabled");
         return changed;
     }
 

@@ -18,6 +18,9 @@ public sealed partial class AboutWindow : Window
     private readonly Action<TroubleshootingDestination> _onOpenHelp;
     private string _releaseNotesUrl = DefaultReleaseNotesUrl;
     private string? _lastErrorCode;
+    private UpdateBannerState _lastBannerState = UpdateBannerState.UpToDate;
+    private string? _lastAvailableVersion;
+    private bool _isClosed;
 
     public AboutWindow(
         LocalizationService localization,
@@ -33,10 +36,37 @@ public sealed partial class AboutWindow : Window
         InitializeComponent();
         ApplyLocalizedLabels();
         RenderUpdateState(UpdateBannerState.UpToDate, null, null);
+
+        EventHandler langHandler = (_, _) =>
+        {
+            if (!_isClosed)
+            {
+                ApplyLocalizedLabels();
+                RenderUpdateState(_lastBannerState, _lastAvailableVersion, _lastErrorCode);
+            }
+        };
+        _localization.LanguageChanged += langHandler;
+        Closed += (_, _) =>
+        {
+            _isClosed = true;
+            _localization.LanguageChanged -= langHandler;
+        };
+    }
+
+    public void SetAdvancedMode(bool enabled)
+    {
+        if (_isClosed)
+        {
+            return;
+        }
+
+        OpenLogsButton.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void RenderUpdateState(UpdateBannerState bannerState, string? version, string? errorCode, string? releaseNotesUrl = null)
     {
+        _lastBannerState = bannerState;
+        _lastAvailableVersion = version;
         _lastErrorCode = bannerState == UpdateBannerState.BackgroundError ? errorCode : null;
         if (!string.IsNullOrWhiteSpace(releaseNotesUrl))
         {
@@ -60,9 +90,11 @@ public sealed partial class AboutWindow : Window
         Title = _localization.GetString("AboutTitle");
         ProductTitleText.Text = AppMetadata.ProductName;
 
-        string version = Assembly.GetExecutingAssembly()
+        string rawVersion = Assembly.GetExecutingAssembly()
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
             ?? "0.9.0-rc.1";
+        int plusIdx = rawVersion.IndexOf('+', StringComparison.Ordinal);
+        string version = plusIdx > 0 ? rawVersion[..plusIdx] : rawVersion;
         ReleaseChannel channel = AppMetadata.DetermineChannel(version);
         string channelText = channel == ReleaseChannel.Stable
             ? _localization.GetString("AboutChannelStable")

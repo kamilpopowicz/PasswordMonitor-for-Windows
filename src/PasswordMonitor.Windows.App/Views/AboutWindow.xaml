@@ -29,15 +29,19 @@
         </StackPanel>
       </Border>
 
-      <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMCardSpacing}">
-        <Button
-          x:Name="CheckForUpdatesButton"
-          Background="{ThemeResource PMAccentBrush}"
-          Foreground="{ThemeResource PMTextOnAccentBrush}"
-          Click="OnCheckForUpdatesClicked" />
-        <Button x:Name="OpenLogsButton" Click="OnOpenLogsClicked" />
-        <Button x:Name="OpenHelpButton" Click="OnOpenHelpClicked" />
-        <Button x:Name="ReleaseNotesButton" Click="OnOpenReleaseNotesClicked" />
+      <StackPanel Spacing="{StaticResource PMTightSpacing}">
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMCardSpacing}">
+          <Button
+            x:Name="CheckForUpdatesButton"
+            Background="{ThemeResource PMAccentBrush}"
+            Foreground="{ThemeResource PMTextOnAccentBrush}"
+            Click="OnCheckForUpdatesClicked" />
+          <Button x:Name="ReleaseNotesButton" Click="OnOpenReleaseNotesClicked" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMCardSpacing}">
+          <Button x:Name="OpenHelpButton" Click="OnOpenHelpClicked" />
+          <Button x:Name="OpenLogsButton" Visibility="Collapsed" Click="OnOpenLogsClicked" />
+        </StackPanel>
       </StackPanel>
     </StackPanel>
   </Grid>

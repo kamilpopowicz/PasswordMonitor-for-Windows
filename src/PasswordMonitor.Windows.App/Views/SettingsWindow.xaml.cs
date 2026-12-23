@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using PasswordMonitor.Windows.App.Services;
 using PasswordMonitor.Windows.Core.Domain;
 using PasswordMonitor.Windows.Core.Help;
@@ -16,7 +18,9 @@ public sealed partial class SettingsWindow : Window
     private readonly Action _onOpenAboutUpdates;
     private readonly Action _onDeleteLocalData;
     private readonly Action<TroubleshootingDestination> _onOpenHelp;
+    private readonly string _domainSummary;
     private AppSettings _workingSettings;
+    private int _selectedTabIndex;
 
     public SettingsWindow(
         AppSettings initialSettings,
@@ -29,6 +33,7 @@ public sealed partial class SettingsWindow : Window
         Action<TroubleshootingDestination> onOpenHelp)
     {
         _workingSettings = initialSettings;
+        _domainSummary = domainSummary;
         _localization = localization;
         _onSave = onSave;
         _onTestNotification = onTestNotification;
@@ -37,24 +42,40 @@ public sealed partial class SettingsWindow : Window
         _onOpenHelp = onOpenHelp;
 
         InitializeComponent();
-        ApplyLocalizedLabels(domainSummary);
+        ApplyLocalizedLabels(_domainSummary);
         BindSettings(_workingSettings);
         SelectTab(0);
         WireTabShortcuts();
+
+        EventHandler langHandler = (_, _) =>
+        {
+            ApplyLocalizedLabels(_domainSummary);
+            BindSettings(_workingSettings);
+            UpdateActiveTabHighlight();
+        };
+        _localization.LanguageChanged += langHandler;
+        Closed += (_, _) => _localization.LanguageChanged -= langHandler;
+
+        if (Content is FrameworkElement root)
+        {
+            root.ActualThemeChanged += (_, _) => UpdateActiveTabHighlight();
+        }
     }
 
     private void ApplyLocalizedLabels(string domainSummary)
     {
         Title = _localization.GetString("SettingsTitle");
-        GeneralTabButton.Content = _localization.GetString("SettingsTabGeneral");
-        NotificationsTabButton.Content = _localization.GetString("SettingsTabNotifications");
-        DirectoryTabButton.Content = _localization.GetString("SettingsTabDirectory");
-        AdvancedTabButton.Content = _localization.GetString("SettingsTabAdvanced");
+        GeneralTabLabel.Text = _localization.GetString("SettingsTabGeneral");
+        NotificationsTabLabel.Text = _localization.GetString("SettingsTabNotifications");
+        DirectoryTabLabel.Text = _localization.GetString("SettingsTabDirectory");
+        AdvancedTabLabel.Text = _localization.GetString("SettingsTabAdvanced");
         HelpTabLabel.Text = _localization.GetString("SettingsTabHelp");
 
         LanguageLabel.Text = _localization.GetString("SettingsLanguageLabel");
         ThemeLabel.Text = _localization.GetString("SettingsThemeLabel");
         LaunchAtLoginCheckBox.Content = _localization.GetString("SettingsLaunchAtLogin");
+        AdvancedModeToggle.Header = _localization.GetString("SettingsAdvancedModeToggle");
+        AdvancedModeSubtitleText.Text = _localization.GetString("SettingsAdvancedModeSubtitle");
 
         LanguageComboBox.Items.Clear();
         LanguageComboBox.Items.Add("System");
@@ -143,10 +164,11 @@ public sealed partial class SettingsWindow : Window
         };
 
         LaunchAtLoginCheckBox.IsChecked = settings.LaunchAtLogin;
+        AdvancedModeToggle.IsOn = settings.AdvancedModeEnabled;
         WarningThresholdBox.Value = settings.WarningThresholdDays;
 
         WorkdayShiftToggle.IsOn = settings.WorkdayShiftEnabled;
-        WorkdayOptionsExpander.Visibility = settings.WorkdayShiftEnabled ? Visibility.Visible : Visibility.Collapsed;
+        ApplyAdvancedModeVisibility();
 
         HolidayRegion parsedRegion = HolidayCalendarProvider.TryParseRegion(settings.WorkdayHolidayRegion, out HolidayRegion r)
             ? r
@@ -174,11 +196,28 @@ public sealed partial class SettingsWindow : Window
 
     private void SelectTab(int index)
     {
+        _selectedTabIndex = index;
         GeneralPanel.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;
         NotificationsPanel.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
         DirectoryPanel.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
         AdvancedPanel.Visibility = index == 3 ? Visibility.Visible : Visibility.Collapsed;
         HelpPanel.Visibility = index == 4 ? Visibility.Visible : Visibility.Collapsed;
+        UpdateActiveTabHighlight();
+    }
+
+    private void UpdateActiveTabHighlight()
+    {
+        Brush? activeFill = ThemeService.ResolveThemeBrush(Content as FrameworkElement, "PMSidebarActiveFillBrush");
+        Brush? activeStroke = ThemeService.ResolveThemeBrush(Content as FrameworkElement, "PMSidebarActiveStrokeBrush");
+        Brush transparent = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+
+        Button[] tabs = [GeneralTabButton, NotificationsTabButton, DirectoryTabButton, AdvancedTabButton, HelpTabButton];
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            bool active = i == _selectedTabIndex;
+            tabs[i].Background = active && activeFill is not null ? activeFill : transparent;
+            tabs[i].BorderBrush = active && activeStroke is not null ? activeStroke : transparent;
+        }
     }
 
     private void WireTabShortcuts()
@@ -196,6 +235,11 @@ public sealed partial class SettingsWindow : Window
             acc.Invoked += (_, args) =>
             {
                 args.Handled = true;
+                if (!AdvancedModeToggle.IsOn && (tabIndex == 2 || tabIndex == 3))
+                {
+                    return;
+                }
+
                 SelectTab(tabIndex);
             };
             root.KeyboardAccelerators.Add(acc);
@@ -230,7 +274,26 @@ public sealed partial class SettingsWindow : Window
 
     private void OnWorkdayShiftToggled(object sender, RoutedEventArgs e)
     {
-        WorkdayOptionsExpander.Visibility = WorkdayShiftToggle.IsOn ? Visibility.Visible : Visibility.Collapsed;
+        ApplyAdvancedModeVisibility();
+    }
+
+    private void OnAdvancedModeToggled(object sender, RoutedEventArgs e)
+    {
+        ApplyAdvancedModeVisibility();
+    }
+
+    private void ApplyAdvancedModeVisibility()
+    {
+        bool adv = AdvancedModeToggle.IsOn;
+        DirectoryTabButton.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
+        AdvancedTabButton.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
+        AdvancedNotificationsSection.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
+        WorkdayOptionsExpander.Visibility = (adv && WorkdayShiftToggle.IsOn) ? Visibility.Visible : Visibility.Collapsed;
+
+        if (!adv && (_selectedTabIndex == 2 || _selectedTabIndex == 3))
+        {
+            SelectTab(0);
+        }
     }
 
     private void OnTestNotificationClicked(object sender, RoutedEventArgs e) => _onTestNotification();
@@ -283,7 +346,8 @@ public sealed partial class SettingsWindow : Window
             AutomaticUpdateChecks: AutoUpdateChecksCheckBox.IsChecked == true,
             WorkdayShiftEnabled: WorkdayShiftToggle.IsOn,
             WorkdayHolidayRegion: HolidayCalendarProvider.ToConfigValue(selectedRegion),
-            WorkdayExtraBuffer: extraBuffer);
+            WorkdayExtraBuffer: extraBuffer,
+            AdvancedModeEnabled: AdvancedModeToggle.IsOn);
 
         AppSettings validated = SettingsValidator.ValidateAndNormalize(candidate).Normalized;
         _workingSettings = validated;

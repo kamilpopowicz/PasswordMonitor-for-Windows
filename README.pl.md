@@ -82,20 +82,26 @@
 
 ## Instalacja
 
-### Paczka testowa pre-PROD (aktualne `0.9.x`)
+### Opcja 1: Szybka instalacja przez PowerShell (Zalecane, bez uprawnień administratora)
 
-Do czasu publikacji podpisanego pakietu MSIX `v1.0.0`:
+Wykonaj w PowerShell, aby pobrać najnowsze wydanie z GitHub Releases, zweryfikować SHA-256, zainstalować aplikację w `%LOCALAPPDATA%\Programs\PasswordMonitor`, dodać skrót w Menu Start i uruchomić program:
 
-1. Pobierz artefakt `windows-release-unsigned` (`PasswordMonitorForWindows-x64.zip` oraz `PasswordMonitorForWindows-x64.zip.sha256`) z najnowszego zielonego uruchomienia [Windows Release Pipeline](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/actions/workflows/release.yml) na gałęzi `main`.
+```powershell
+irm https://raw.githubusercontent.com/kamilpopowicz/PasswordMonitor-for-Windows/main/scripts/install.ps1 | iex
+```
+
+### Opcja 2: Ręczne pobranie
+
+1. Pobierz `PasswordMonitorForWindows-x64.zip` oraz `PasswordMonitorForWindows-x64.zip.sha256` z [GitHub Releases](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/releases) (lub z najnowszego artefaktu `windows-release-unsigned` w [Windows Release Pipeline](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/actions/workflows/release.yml)).
 2. Zweryfikuj sumę SHA-256 w PowerShell:
    ```powershell
    $expected = (Get-Content .\PasswordMonitorForWindows-x64.zip.sha256).Split(' ')[0].ToLower()
    $actual = (Get-FileHash .\PasswordMonitorForWindows-x64.zip -Algorithm SHA256).Hash.ToLower()
    if ($expected -eq $actual) { "SHA-256 OK" } else { throw "SHA-256 MISMATCH" }
    ```
-3. Rozpakuj `PasswordMonitorForWindows-x64.zip` do wybranego folderu użytkownika (np. `%LOCALAPPDATA%\Programs\PasswordMonitor`) i uruchom `PasswordMonitor.Windows.App.exe`.
+3. Rozpakuj `PasswordMonitorForWindows-x64.zip` do wybranego folderu użytkownika (np. `%LOCALAPPDATA%\Programs\PasswordMonitor`) i uruchom `PasswordMonitor.Windows.App.exe` (paczka self-contained — nie wymaga osobnego pobierania `.NET 10`).
 
-> **Uwaga dotycząca Windows SmartScreen**: Niepodpisane kompilacje testowe pre-PROD wywołają przy pierwszym uruchomieniu ostrzeżenie SmartScreen. Wybierz **Więcej informacji** → **Uruchom mimo to** wyłącznie po zweryfikowaniu sumy SHA-256 pobranej z GitHub Actions. Wydania `v1.0.0+` będą podpisywane w izolowanym środowisku `release-signing`.
+> **Uwaga dotycząca Windows SmartScreen**: Niepodpisane kompilacje testowe pre-PROD wywołają przy pierwszym uruchomieniu ostrzeżenie SmartScreen. Wybierz **Więcej informacji** → **Uruchom mimo to** wyłącznie po zweryfikowaniu sumy SHA-256. Wydania `v1.0.0+` będą podpisywane w izolowanym środowisku `release-signing`.
 
 ---
 
@@ -118,7 +124,7 @@ python scripts/check_localizations.py
 dotnet test tests/PasswordMonitor.Windows.Tests/PasswordMonitor.Windows.Tests.csproj -c Release --filter "Tier=Unit|Tier=MockedIntegration|Tier=SecurityNegative"
 
 # 3. Opublikuj samodzielną paczkę x64
-dotnet publish src/PasswordMonitor.Windows.App/PasswordMonitor.Windows.App.csproj -c Release -r win-x64 -p:Platform=x64 -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -o publish/win-x64
+dotnet publish src/PasswordMonitor.Windows.App/PasswordMonitor.Windows.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -o publish/win-x64
 ```
 
 ---

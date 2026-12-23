@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using PasswordMonitor.Windows.App.Services;
 using PasswordMonitor.Windows.Core;
 using PasswordMonitor.Windows.Core.Domain;
@@ -43,7 +44,36 @@ public sealed partial class MainStatusWindow : Window
 
         InitializeComponent();
         ApplyLocalizedLabels();
+        SetAdvancedMode(false);
         WireKeyboardShortcuts();
+
+        EventHandler langHandler = (_, _) =>
+        {
+            ApplyLocalizedLabels();
+            if (_lastState is not null)
+            {
+                RenderState(_lastState);
+            }
+        };
+        _localization.LanguageChanged += langHandler;
+        Closed += (_, _) => _localization.LanguageChanged -= langHandler;
+
+        if (Content is FrameworkElement root)
+        {
+            root.ActualThemeChanged += (_, _) =>
+            {
+                if (_lastState is not null)
+                {
+                    ApplySeverityBrushes(_lastState);
+                }
+            };
+        }
+    }
+
+    public void SetAdvancedMode(bool enabled)
+    {
+        LogsColumn.Width = enabled ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        LogsButton.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void RenderState(AppSemanticState state)
@@ -90,8 +120,29 @@ public sealed partial class MainStatusWindow : Window
             LastCheckedText.Text = string.Empty;
         }
 
+        ApplySeverityBrushes(state);
+
         CheckNowButton.IsEnabled = !state.IsCheckingInBackground;
         ChangePasswordButton.IsEnabled = state.PasswordChangeGate == PasswordChangeGateState.Available;
+    }
+
+    private void ApplySeverityBrushes(AppSemanticState state)
+    {
+        string brushKey = state.StatusKind switch
+        {
+            AppStatusKind.Healthy or AppStatusKind.PasswordNeverExpires => "PMSuccessBrush",
+            AppStatusKind.OfflineCache when state.StatusKind == AppStatusKind.OfflineCache && state.RemainingUnit is { Value: <= 0 } => "PMDangerBrush",
+            AppStatusKind.Warning or AppStatusKind.OfflineCache or AppStatusKind.VpnRequiredOrDcUnavailable => "PMWarningBrush",
+            AppStatusKind.Critical or AppStatusKind.Expired or AppStatusKind.MustChangeAtNextLogon or AppStatusKind.ErrorFatal or AppStatusKind.ErrorRecoverable or AppStatusKind.CriticalUpdateRequired => "PMDangerBrush",
+            _ => "PMAccentBrush"
+        };
+
+        Brush? brush = ThemeService.ResolveThemeBrush(Content as FrameworkElement, brushKey);
+        if (brush is not null)
+        {
+            HeroCountdownText.Foreground = brush;
+            LifetimeProgressBar.Foreground = brush;
+        }
     }
 
     private void ApplyLocalizedLabels()
@@ -101,14 +152,16 @@ public sealed partial class MainStatusWindow : Window
         ChangePasswordButton.Content = _localization.GetString("ActionChangePassword");
         SettingsButton.Content = _localization.GetString("ActionSettings");
         LogsButton.Content = _localization.GetString("ActionLogs");
-        HelpButton.Content = _localization.GetString("ActionHelp");
+        HelpButton.Content = _localization.GetString("SettingsTabHelp");
         AboutButton.Content = _localization.GetString("ActionAbout");
         QuitButton.Content = _localization.GetString("ActionQuit");
 
-        string version = Assembly.GetExecutingAssembly()
+        string rawVersion = Assembly.GetExecutingAssembly()
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
             ?? "0.9.0-rc.1";
-        VersionFooterText.Text = $"{AppMetadata.ProductName} v{version}";
+        int plusIdx = rawVersion.IndexOf('+', StringComparison.Ordinal);
+        string cleanVersion = plusIdx > 0 ? rawVersion[..plusIdx] : rawVersion;
+        VersionFooterText.Text = $"{AppMetadata.ProductName} v{cleanVersion}";
     }
 
     private void WireKeyboardShortcuts()

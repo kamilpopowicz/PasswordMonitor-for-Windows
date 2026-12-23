@@ -29,6 +29,15 @@ public sealed partial class HelpCenterWindow : Window
         NavigateTo(_helpRouter.SelectedTopic.HasValue
             ? TroubleshootingDestination.ForTopic(_helpRouter.SelectedTopic.Value)
             : TroubleshootingDestination.GeneralFaq);
+
+        EventHandler langHandler = (_, _) =>
+        {
+            ApplyLocalizedChrome();
+            BuildCategoryButtons();
+            RenderArticles();
+        };
+        _localization.LanguageChanged += langHandler;
+        Closed += (_, _) => _localization.LanguageChanged -= langHandler;
     }
 
     public void NavigateTo(TroubleshootingDestination destination)
