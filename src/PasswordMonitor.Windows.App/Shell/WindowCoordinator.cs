@@ -37,6 +37,7 @@ public sealed class WindowCoordinator
         {
             existing.AppWindow?.Show();
             BringToForeground(existing);
+            _themeService.ApplyNativeTitleBar(existing);
             return existing;
         }
 
@@ -58,6 +59,7 @@ public sealed class WindowCoordinator
         ConfigureWindowGeometry(kind, created);
         _themeService.ApplyTheme(_themeService.CurrentMode, [created]);
         BringToForeground(created);
+        _themeService.ApplyNativeTitleBar(created);
         return created;
     }
 
@@ -78,7 +80,11 @@ public sealed class WindowCoordinator
         nint hwnd = WindowNative.GetWindowHandle(window);
         if (hwnd != nint.Zero)
         {
-            _ = ShowWindow(hwnd, SwRestore);
+            if (IsIconic(hwnd))
+            {
+                _ = ShowWindow(hwnd, SwRestore);
+            }
+
             _ = SetForegroundWindow(hwnd);
         }
     }
@@ -94,10 +100,10 @@ public sealed class WindowCoordinator
         (int dipWidth, int dipHeight, bool isResizable, bool isMaximizable, bool isAlwaysOnTop) = kind switch
         {
             AppWindowKind.MainStatus => (390, 520, false, false, false),
-            AppWindowKind.Settings => (680, 560, true, false, false),
-            AppWindowKind.PasswordChange => (470, 540, false, false, false),
-            AppWindowKind.ExpirationAlert => (490, 470, false, false, true),
-            AppWindowKind.About => (480, 290, false, false, false),
+            AppWindowKind.Settings => (720, 580, true, false, false),
+            AppWindowKind.PasswordChange => (500, 580, false, false, false),
+            AppWindowKind.ExpirationAlert => (500, 520, false, false, true),
+            AppWindowKind.About => (560, 300, false, false, false),
             AppWindowKind.HelpCenter => (760, 640, true, true, false),
             AppWindowKind.Logs => (860, 560, true, true, false),
             _ => (600, 480, true, true, false)
@@ -135,6 +141,10 @@ public sealed class WindowCoordinator
     }
 
     private const int SwRestore = 9;
+
+    [DllImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern bool IsIconic(nint hWnd);
 
     [DllImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

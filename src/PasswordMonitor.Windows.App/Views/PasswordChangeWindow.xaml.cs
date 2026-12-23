@@ -14,6 +14,7 @@ public sealed partial class PasswordChangeWindow : Window
     private readonly Action<TroubleshootingTopicId> _onOpenHelpTopic;
     private TroubleshootingTopicId? _lastHelpTopic;
     private bool _isSubmitting;
+    private bool _isClosed;
 
     public PasswordChangeWindow(
         IPasswordChangeService passwordChangeService,
@@ -30,6 +31,20 @@ public sealed partial class PasswordChangeWindow : Window
 
         InitializeComponent();
         ApplyLocalizedLabels();
+
+        EventHandler langHandler = (_, _) =>
+        {
+            if (!_isClosed)
+            {
+                ApplyLocalizedLabels();
+            }
+        };
+        _localization.LanguageChanged += langHandler;
+        Closed += (_, _) =>
+        {
+            _isClosed = true;
+            _localization.LanguageChanged -= langHandler;
+        };
     }
 
     private void ApplyLocalizedLabels()
@@ -115,6 +130,11 @@ public sealed partial class PasswordChangeWindow : Window
                 .ChangeDomainPasswordAsync(currentChars, newChars, _getLastPasswordSetUtc())
                 .ConfigureAwait(true);
 
+            if (_isClosed)
+            {
+                return;
+            }
+
             _lastHelpTopic = TroubleshootingClassifier.TopicForPasswordChange(result.Outcome);
             if (result.Succeeded)
             {
@@ -124,6 +144,7 @@ public sealed partial class PasswordChangeWindow : Window
 
                 FormPanel.Visibility = Visibility.Collapsed;
                 SuccessPanel.Visibility = Visibility.Visible;
+                MainScrollViewer.ChangeView(null, 0, null);
 
                 await _onSuccessRefresh().ConfigureAwait(true);
             }
@@ -138,7 +159,10 @@ public sealed partial class PasswordChangeWindow : Window
             Array.Clear(currentChars, 0, currentChars.Length);
             Array.Clear(newChars, 0, newChars.Length);
             _isSubmitting = false;
-            UpdateStrengthAndValidation();
+            if (!_isClosed)
+            {
+                UpdateStrengthAndValidation();
+            }
         }
     }
 

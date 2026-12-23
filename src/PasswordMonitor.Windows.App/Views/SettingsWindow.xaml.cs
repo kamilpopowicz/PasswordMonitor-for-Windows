@@ -18,6 +18,7 @@ public sealed partial class SettingsWindow : Window
     private readonly Action _onOpenAboutUpdates;
     private readonly Action _onDeleteLocalData;
     private readonly Action<TroubleshootingDestination> _onOpenHelp;
+    private readonly string _domainSummary;
     private AppSettings _workingSettings;
     private int _selectedTabIndex;
 
@@ -32,6 +33,7 @@ public sealed partial class SettingsWindow : Window
         Action<TroubleshootingDestination> onOpenHelp)
     {
         _workingSettings = initialSettings;
+        _domainSummary = domainSummary;
         _localization = localization;
         _onSave = onSave;
         _onTestNotification = onTestNotification;
@@ -40,10 +42,19 @@ public sealed partial class SettingsWindow : Window
         _onOpenHelp = onOpenHelp;
 
         InitializeComponent();
-        ApplyLocalizedLabels(domainSummary);
+        ApplyLocalizedLabels(_domainSummary);
         BindSettings(_workingSettings);
         SelectTab(0);
         WireTabShortcuts();
+
+        EventHandler langHandler = (_, _) =>
+        {
+            ApplyLocalizedLabels(_domainSummary);
+            BindSettings(_workingSettings);
+            UpdateActiveTabHighlight();
+        };
+        _localization.LanguageChanged += langHandler;
+        Closed += (_, _) => _localization.LanguageChanged -= langHandler;
 
         if (Content is FrameworkElement root)
         {
@@ -196,8 +207,8 @@ public sealed partial class SettingsWindow : Window
 
     private void UpdateActiveTabHighlight()
     {
-        Brush? activeFill = ResolveThemeBrush(Content as FrameworkElement, "PMSidebarActiveFillBrush");
-        Brush? activeStroke = ResolveThemeBrush(Content as FrameworkElement, "PMSidebarActiveStrokeBrush");
+        Brush? activeFill = ThemeService.ResolveThemeBrush(Content as FrameworkElement, "PMSidebarActiveFillBrush");
+        Brush? activeStroke = ThemeService.ResolveThemeBrush(Content as FrameworkElement, "PMSidebarActiveStrokeBrush");
         Brush transparent = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
 
         Button[] tabs = [GeneralTabButton, NotificationsTabButton, DirectoryTabButton, AdvancedTabButton, HelpTabButton];
@@ -207,26 +218,6 @@ public sealed partial class SettingsWindow : Window
             tabs[i].Background = active && activeFill is not null ? activeFill : transparent;
             tabs[i].BorderBrush = active && activeStroke is not null ? activeStroke : transparent;
         }
-    }
-
-    private static Brush? ResolveThemeBrush(FrameworkElement? root, string key)
-    {
-        if (Application.Current.Resources.MergedDictionaries is { Count: > 0 } merged)
-        {
-            string themeKey = root?.ActualTheme == ElementTheme.Light ? "Light" : "Dark";
-            foreach (ResourceDictionary dict in merged)
-            {
-                if (dict.ThemeDictionaries.TryGetValue(themeKey, out object? tdObj)
-                    && tdObj is ResourceDictionary td
-                    && td.TryGetValue(key, out object? brushObj)
-                    && brushObj is Brush themedBrush)
-                {
-                    return themedBrush;
-                }
-            }
-        }
-
-        return Application.Current.Resources.TryGetValue(key, out object? fallback) && fallback is Brush b ? b : null;
     }
 
     private void WireTabShortcuts()

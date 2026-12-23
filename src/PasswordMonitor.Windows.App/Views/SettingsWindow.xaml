@@ -6,7 +6,7 @@
   Title="Settings">
   <Grid Background="{ThemeResource PMWindowCanvasBrush}">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="168" />
+      <ColumnDefinition Width="196" />
       <ColumnDefinition Width="*" />
     </Grid.ColumnDefinitions>
 
@@ -31,7 +31,7 @@
             CornerRadius="{StaticResource PMControlCornerRadius}"
             Click="OnGeneralTabClicked">
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-              <FontIcon Glyph="&#xE713;" FontSize="15" Foreground="{ThemeResource PMTextSecondaryBrush}" />
+              <FontIcon Glyph="&#xE713;" Width="20" FontSize="15" HorizontalAlignment="Center" Foreground="{ThemeResource PMTextSecondaryBrush}" />
               <TextBlock x:Name="GeneralTabLabel" VerticalAlignment="Center" Foreground="{ThemeResource PMTextPrimaryBrush}" />
             </StackPanel>
           </Button>
@@ -42,7 +42,7 @@
             CornerRadius="{StaticResource PMControlCornerRadius}"
             Click="OnNotificationsTabClicked">
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-              <FontIcon Glyph="&#xEA8F;" FontSize="15" Foreground="{ThemeResource PMTextSecondaryBrush}" />
+              <FontIcon Glyph="&#xEA8F;" Width="20" FontSize="15" HorizontalAlignment="Center" Foreground="{ThemeResource PMTextSecondaryBrush}" />
               <TextBlock x:Name="NotificationsTabLabel" VerticalAlignment="Center" Foreground="{ThemeResource PMTextPrimaryBrush}" />
             </StackPanel>
           </Button>
@@ -53,7 +53,7 @@
             CornerRadius="{StaticResource PMControlCornerRadius}"
             Click="OnDirectoryTabClicked">
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-              <FontIcon Glyph="&#xE774;" FontSize="15" Foreground="{ThemeResource PMTextSecondaryBrush}" />
+              <FontIcon Glyph="&#xE774;" Width="20" FontSize="15" HorizontalAlignment="Center" Foreground="{ThemeResource PMTextSecondaryBrush}" />
               <TextBlock x:Name="DirectoryTabLabel" VerticalAlignment="Center" Foreground="{ThemeResource PMTextPrimaryBrush}" />
             </StackPanel>
           </Button>
@@ -64,7 +64,7 @@
             CornerRadius="{StaticResource PMControlCornerRadius}"
             Click="OnAdvancedTabClicked">
             <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-              <FontIcon Glyph="&#xE90F;" FontSize="15" Foreground="{ThemeResource PMTextSecondaryBrush}" />
+              <FontIcon Glyph="&#xE90F;" Width="20" FontSize="15" HorizontalAlignment="Center" Foreground="{ThemeResource PMTextSecondaryBrush}" />
               <TextBlock x:Name="AdvancedTabLabel" VerticalAlignment="Center" Foreground="{ThemeResource PMTextPrimaryBrush}" />
             </StackPanel>
           </Button>

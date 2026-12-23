@@ -47,6 +47,17 @@ public sealed partial class MainStatusWindow : Window
         SetAdvancedMode(false);
         WireKeyboardShortcuts();
 
+        EventHandler langHandler = (_, _) =>
+        {
+            ApplyLocalizedLabels();
+            if (_lastState is not null)
+            {
+                RenderState(_lastState);
+            }
+        };
+        _localization.LanguageChanged += langHandler;
+        Closed += (_, _) => _localization.LanguageChanged -= langHandler;
+
         if (Content is FrameworkElement root)
         {
             root.ActualThemeChanged += (_, _) =>
@@ -120,37 +131,18 @@ public sealed partial class MainStatusWindow : Window
         string brushKey = state.StatusKind switch
         {
             AppStatusKind.Healthy or AppStatusKind.PasswordNeverExpires => "PMSuccessBrush",
+            AppStatusKind.OfflineCache when state.StatusKind == AppStatusKind.OfflineCache && state.RemainingUnit is { Value: <= 0 } => "PMDangerBrush",
             AppStatusKind.Warning or AppStatusKind.OfflineCache or AppStatusKind.VpnRequiredOrDcUnavailable => "PMWarningBrush",
             AppStatusKind.Critical or AppStatusKind.Expired or AppStatusKind.MustChangeAtNextLogon or AppStatusKind.ErrorFatal or AppStatusKind.ErrorRecoverable or AppStatusKind.CriticalUpdateRequired => "PMDangerBrush",
             _ => "PMAccentBrush"
         };
 
-        Brush? brush = ResolveThemeBrush(Content as FrameworkElement, brushKey);
+        Brush? brush = ThemeService.ResolveThemeBrush(Content as FrameworkElement, brushKey);
         if (brush is not null)
         {
             HeroCountdownText.Foreground = brush;
             LifetimeProgressBar.Foreground = brush;
         }
-    }
-
-    private static Brush? ResolveThemeBrush(FrameworkElement? root, string key)
-    {
-        if (Application.Current.Resources.MergedDictionaries is { Count: > 0 } merged)
-        {
-            string themeKey = root?.ActualTheme == ElementTheme.Light ? "Light" : "Dark";
-            foreach (ResourceDictionary dict in merged)
-            {
-                if (dict.ThemeDictionaries.TryGetValue(themeKey, out object? tdObj)
-                    && tdObj is ResourceDictionary td
-                    && td.TryGetValue(key, out object? brushObj)
-                    && brushObj is Brush themedBrush)
-                {
-                    return themedBrush;
-                }
-            }
-        }
-
-        return Application.Current.Resources.TryGetValue(key, out object? fallback) && fallback is Brush b ? b : null;
     }
 
     private void ApplyLocalizedLabels()

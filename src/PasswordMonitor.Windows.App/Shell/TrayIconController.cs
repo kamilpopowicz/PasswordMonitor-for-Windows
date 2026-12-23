@@ -110,11 +110,11 @@ public sealed class TrayIconController : IDisposable
         _ = Shell_NotifyIconW(NimModify, ref data);
     }
 
-    public void ShowSystemNotification(string title, string message, bool isWarning = true)
+    public bool ShowSystemNotification(string title, string message, bool isWarning = true)
     {
         if (!_iconAdded || _disposed || _messageWindowHandle == nint.Zero)
         {
-            return;
+            return false;
         }
 
         string safeTitle = title.Length > 63 ? title[..63] : title;
@@ -132,7 +132,7 @@ public sealed class TrayIconController : IDisposable
             dwInfoFlags = isWarning ? NiifWarning : NiifInfo
         };
 
-        _ = Shell_NotifyIconW(NimModify, ref data);
+        return Shell_NotifyIconW(NimModify, ref data);
     }
 
     public void Dispose()
@@ -228,6 +228,7 @@ public sealed class TrayIconController : IDisposable
             _ = GetCursorPos(out Point pt);
             _ = SetForegroundWindow(_messageWindowHandle);
             uint cmd = TrackPopupMenu(menu, TpmRightButton | TpmReturnCmd, pt.X, pt.Y, 0, _messageWindowHandle, nint.Zero);
+            _ = PostMessageW(_messageWindowHandle, 0, nint.Zero, nint.Zero);
             if (cmd != 0)
             {
                 HandleMenuCommand(cmd);
@@ -350,4 +351,8 @@ public sealed class TrayIconController : IDisposable
     [DllImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern uint TrackPopupMenu(nint hMenu, uint uFlags, int x, int y, int nReserved, nint hWnd, nint prcRect);
+
+    [DllImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern bool PostMessageW(nint hWnd, uint msg, nint wParam, nint lParam);
 }

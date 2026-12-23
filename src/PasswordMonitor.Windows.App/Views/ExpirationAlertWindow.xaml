@@ -4,10 +4,12 @@
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   Title="Password Expiration Alert">
-  <Grid
+  <ScrollViewer
     Background="{ThemeResource PMWindowCanvasBrush}"
-    Padding="{StaticResource PMWindowPadding}">
-    <StackPanel Spacing="{StaticResource PMSectionSpacing}">
+    VerticalScrollBarVisibility="Auto">
+    <StackPanel
+      Padding="{StaticResource PMWindowPadding}"
+      Spacing="{StaticResource PMSectionSpacing}">
       <Border
         Background="{ThemeResource PMPanelBackgroundBrush}"
         BorderBrush="{ThemeResource PMDangerBrush}"
@@ -74,5 +76,5 @@
           TextWrapping="Wrap" />
       </Expander>
     </StackPanel>
-  </Grid>
+  </ScrollViewer>
 </Window>

@@ -1,4 +1,7 @@
+using System.Security;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.Windows.AppNotifications;
 using PasswordMonitor.Windows.App.Services;
 using PasswordMonitor.Windows.App.Shell;
 using PasswordMonitor.Windows.App.Views;
@@ -38,6 +41,8 @@ public partial class App : Application
     private TrayIconController? _trayController;
     private MainStatusWindow? _mainWindow;
     private AboutWindow? _aboutWindow;
+    private DispatcherQueue? _uiDispatcher;
+    private bool _appNotificationsRegistered;
 
     private AppSettings _settings = AppSettings.Defaults;
     private NotificationPersistedState _notificationState = new();
@@ -55,9 +60,14 @@ public partial class App : Application
         _singleInstance = new SingleInstanceManager();
         if (!_singleInstance.IsPrimaryInstance)
         {
+            _singleInstance.SignalPrimaryInstance();
+            _singleInstance.Dispose();
             Exit();
             return;
         }
+
+        _uiDispatcher = DispatcherQueue.GetForCurrentThread();
+        _singleInstance.StartActivationListener(() => _uiDispatcher?.TryEnqueue(OpenMainStatusWindow));
 
         var sanitizer = new PrivacyLogSanitizer();
         _settingsStore = new PerUserSettingsStore();
@@ -100,11 +110,12 @@ public partial class App : Application
                 OpenLogs: OpenLogsWindow,
                 OpenHelp: () => _helpRouter?.OpenGeneralFaq(),
                 OpenAbout: OpenAboutWindow,
-                QuitApp: QuitApplication))
+                QuitApp: () => _uiDispatcher?.TryEnqueue(QuitApplication)))
         {
             AdvancedModeEnabled = _settings.AdvancedModeEnabled
         };
         _trayController.Initialize(_localization.GetString("AppTitle"));
+        RegisterWindowsAppNotifications();
 
         _powerMonitor = new SessionAndPowerMonitor(() => _ = RefreshPasswordStatusAsync(NotificationCheckReason.Automatic));
         _powerMonitor.Start();
@@ -208,7 +219,7 @@ public partial class App : Application
             return;
         }
 
-        _ = _windowCoordinator.ShowOrActivate(
+        Window win = _windowCoordinator.ShowOrActivate(
             AppWindowKind.About,
             () =>
             {
@@ -221,8 +232,14 @@ public partial class App : Application
                     },
                     OpenLogsWindow,
                     dest => _helpRouter?.Open(dest));
+                _aboutWindow.Closed += (_, _) => _aboutWindow = null;
                 return _aboutWindow;
             });
+
+        if (win is AboutWindow about)
+        {
+            about.SetAdvancedMode(_settings.AdvancedModeEnabled);
+        }
     }
 
     private void OpenHelpWindow(TroubleshootingDestination destination)
@@ -256,7 +273,7 @@ public partial class App : Application
         }
 
         DateTimeOffset testExpiry = DateTimeOffset.UtcNow.AddDays(2).AddHours(4);
-        _trayController?.ShowSystemNotification(
+        SendWindowsSystemNotification(
             _localization.GetString("ToastTestTitle"),
             _localization.GetString("ToastTestBody"),
             isWarning: true);
@@ -290,6 +307,7 @@ public partial class App : Application
 
         _localization?.SetLanguage(updated.AppLanguage);
         _mainWindow?.SetAdvancedMode(updated.AdvancedModeEnabled);
+        _aboutWindow?.SetAdvancedMode(updated.AdvancedModeEnabled);
         if (_trayController is not null)
         {
             _trayController.AdvancedModeEnabled = updated.AdvancedModeEnabled;
@@ -322,6 +340,13 @@ public partial class App : Application
         _cleanupService?.DeleteAllLocalAppData(disableStartup: true);
         _settings = AppSettings.Defaults;
         _notificationState = new NotificationPersistedState();
+        _mainWindow?.SetAdvancedMode(false);
+        _aboutWindow?.SetAdvancedMode(false);
+        if (_trayController is not null)
+        {
+            _trayController.AdvancedModeEnabled = false;
+        }
+
         _logger?.Log(LogSeverity.Info, "Maintenance", "Local application data cleared by user.");
     }
 
@@ -377,11 +402,14 @@ public partial class App : Application
         _notificationState = decision.UpdatedState;
         if (decision.ShouldNotify && result.Snapshot?.ExpirationUtc is DateTimeOffset expiryUtc && _windowCoordinator is not null)
         {
-            string remainingText = _currentState?.RemainingUnit is RemainingTimeUnit unit
-                ? _localization.FormatRemainingUnit(unit)
-                : $"{_settings.WarningThresholdDays}d";
-            _trayController?.ShowSystemNotification(
-                _localization.GetString("ToastExpiryTitle"),
+            RemainingDisplayUnit unit = _currentState?.RemainingUnit
+                ?? PasswordExpirationMath.RemainingUnit(expiryUtc, DateTimeOffset.UtcNow);
+            string remainingText = _localization.FormatRemainingUnit(unit);
+            string toastTitle = _currentState?.StatusKind == AppStatusKind.Expired
+                ? _localization.GetString("StatusExpired")
+                : _localization.GetString("ToastExpiryTitle");
+            SendWindowsSystemNotification(
+                toastTitle,
                 _localization.Format("ToastExpiryBodyFormat", remainingText),
                 isWarning: true);
 
@@ -411,12 +439,67 @@ public partial class App : Application
         }
     }
 
+    private void RegisterWindowsAppNotifications()
+    {
+        try
+        {
+            AppNotificationManager manager = AppNotificationManager.Default;
+            manager.NotificationInvoked += (_, _) => _uiDispatcher?.TryEnqueue(OpenMainStatusWindow);
+            manager.Register();
+            _appNotificationsRegistered = true;
+        }
+        catch (Exception ex)
+        {
+            _appNotificationsRegistered = false;
+            _logger?.Log(LogSeverity.Warning, "Notifications", $"Windows AppNotification registration unavailable ({ex.GetType().Name}); using tray notification fallback.");
+        }
+    }
+
+    private void SendWindowsSystemNotification(string title, string body, bool isWarning)
+    {
+        if (_appNotificationsRegistered)
+        {
+            try
+            {
+                string escapedTitle = SecurityElement.Escape(title) ?? string.Empty;
+                string escapedBody = SecurityElement.Escape(body) ?? string.Empty;
+                string xml = $"<toast><visual><binding template=\"ToastGeneric\"><text>{escapedTitle}</text><text>{escapedBody}</text></binding></visual></toast>";
+                AppNotificationManager.Default.Show(new AppNotification(xml));
+                return;
+            }
+            catch (Exception ex)
+            {
+                _logger?.Log(LogSeverity.Warning, "Notifications", $"Windows AppNotification display failed ({ex.GetType().Name}); falling back to tray notification.");
+            }
+        }
+
+        bool traySent = _trayController?.ShowSystemNotification(title, body, isWarning) == true;
+        if (!traySent)
+        {
+            _logger?.Log(LogSeverity.Warning, "Notifications", "System tray notification fallback did not succeed.");
+        }
+    }
+
     private void QuitApplication()
     {
         _logger?.Log(LogSeverity.Info, "App", "PasswordMonitor shutting down cleanly.");
+        if (_appNotificationsRegistered)
+        {
+            try
+            {
+                AppNotificationManager.Default.Unregister();
+            }
+            catch (Exception)
+            {
+                // Ignore shutdown unregister failures.
+            }
+
+            _appNotificationsRegistered = false;
+        }
+
         _powerMonitor?.Dispose();
-        _trayController?.Dispose();
         _windowCoordinator?.CloseAll();
+        _trayController?.Dispose();
         _logger?.Dispose();
         _singleInstance?.Dispose();
         Exit();

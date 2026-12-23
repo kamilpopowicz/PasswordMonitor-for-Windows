@@ -67,6 +67,25 @@ jobs:
         run: |
           dotnet publish src/PasswordMonitor.Windows.App/PasswordMonitor.Windows.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -o publish/win-x64
 
+      - name: Verify self-contained runtime and resources
+        shell: pwsh
+        run: |
+          $required = @(
+            "publish/win-x64/PasswordMonitor.Windows.App.exe",
+            "publish/win-x64/coreclr.dll",
+            "publish/win-x64/hostfxr.dll",
+            "publish/win-x64/Microsoft.ui.xaml.dll",
+            "publish/win-x64/Strings/en-US/Resources.resw",
+            "publish/win-x64/Strings/pl-PL/Resources.resw"
+          )
+          foreach ($f in $required) {
+            if (-not (Test-Path $f)) {
+              Write-Error "Missing required self-contained output file: $f"
+              exit 1
+            }
+          }
+          Write-Host "Self-contained publish verification PASSED."
+
       - name: Package zip and compute SHA-256
         shell: pwsh
         run: |
