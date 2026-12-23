@@ -44,6 +44,7 @@ public sealed partial class MainStatusWindow : Window
 
         InitializeComponent();
         ApplyLocalizedLabels();
+        SetAdvancedMode(false);
         WireKeyboardShortcuts();
 
         if (Content is FrameworkElement root)
@@ -56,6 +57,12 @@ public sealed partial class MainStatusWindow : Window
                 }
             };
         }
+    }
+
+    public void SetAdvancedMode(bool enabled)
+    {
+        LogsColumn.Width = enabled ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        LogsButton.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
     }
 
     public void RenderState(AppSemanticState state)

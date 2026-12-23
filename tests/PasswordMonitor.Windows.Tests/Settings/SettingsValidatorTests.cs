@@ -69,5 +69,11 @@ public sealed class SettingsValidatorTests
         Assert.Contains("workday_shift_enabled", diff);
         Assert.Contains("workday_holiday_region", diff);
         Assert.Contains("workday_extra_buffer", diff);
+
+        Assert.False(AppSettings.Defaults.AdvancedModeEnabled);
+        IReadOnlyList<string> advDiff = SettingsValidator.ComputeChangedKeys(
+            AppSettings.Defaults,
+            AppSettings.Defaults with { AdvancedModeEnabled = true });
+        Assert.Contains("advanced_mode_enabled", advDiff);
     }
 }

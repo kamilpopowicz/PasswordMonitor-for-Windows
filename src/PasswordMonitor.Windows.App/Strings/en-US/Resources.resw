@@ -316,4 +316,11 @@
   <data name="PasswordChangeCredentialNote" xml:space="preserve"><value>PasswordMonitor never modifies or deletes Windows Credential Manager entries.</value></data>
   <data name="ActionDone" xml:space="preserve"><value>Done</value></data>
   <data name="ActionOpenFullGuide" xml:space="preserve"><value>Full guide (Help &amp; FAQ)</value></data>
+
+  <data name="SettingsAdvancedModeToggle" xml:space="preserve"><value>Advanced mode</value></data>
+  <data name="SettingsAdvancedModeSubtitle" xml:space="preserve"><value>Show Directory settings, Quiet Hours, custom holiday calendar, diagnostic logs, and maintenance tools.</value></data>
+  <data name="ToastTestTitle" xml:space="preserve"><value>PasswordMonitor — Test Notification</value></data>
+  <data name="ToastTestBody" xml:space="preserve"><value>Windows notifications are working. Click to open PasswordMonitor.</value></data>
+  <data name="ToastExpiryTitle" xml:space="preserve"><value>Domain password expiring soon</value></data>
+  <data name="ToastExpiryBodyFormat" xml:space="preserve"><value>Time remaining: {0}. Click to open PasswordMonitor and change your password.</value></data>
 </root>

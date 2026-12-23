@@ -15,6 +15,7 @@ public sealed record TrayMenuCallbacks(
 
 /// <summary>
 /// Isolated Win32 notification-area (system tray) icon adapter backed by a dedicated message-only window.
+/// Also delivers native Windows system notifications (toast / Notification Center) for unpackaged builds.
 /// </summary>
 public sealed class TrayIconController : IDisposable
 {
@@ -23,6 +24,7 @@ public sealed class TrayIconController : IDisposable
     private const uint WmLButtonUp = 0x0202;
     private const uint WmRButtonUp = 0x0205;
     private const uint WmCommand = 0x0111;
+    private const uint NinBalloonUserClick = WmUser + 5;
 
     private const uint NimAdd = 0x00000000;
     private const uint NimModify = 0x00000001;
@@ -30,6 +32,10 @@ public sealed class TrayIconController : IDisposable
     private const uint NifMessage = 0x00000001;
     private const uint NifIcon = 0x00000002;
     private const uint NifTip = 0x00000004;
+    private const uint NifInfo = 0x00000010;
+
+    private const uint NiifInfo = 0x00000001;
+    private const uint NiifWarning = 0x00000002;
 
     private const uint MfString = 0x00000000;
     private const uint MfSeparator = 0x00000800;
@@ -52,6 +58,8 @@ public sealed class TrayIconController : IDisposable
     private nint _messageWindowHandle;
     private bool _iconAdded;
     private bool _disposed;
+
+    public bool AdvancedModeEnabled { get; set; }
 
     public TrayIconController(LocalizationService localization, TrayMenuCallbacks callbacks)
     {
@@ -102,6 +110,31 @@ public sealed class TrayIconController : IDisposable
         _ = Shell_NotifyIconW(NimModify, ref data);
     }
 
+    public void ShowSystemNotification(string title, string message, bool isWarning = true)
+    {
+        if (!_iconAdded || _disposed || _messageWindowHandle == nint.Zero)
+        {
+            return;
+        }
+
+        string safeTitle = title.Length > 63 ? title[..63] : title;
+        string safeMessage = message.Length > 255 ? message[..255] : message;
+
+        var data = new NotifyIconData
+        {
+            cbSize = (uint)Marshal.SizeOf<NotifyIconData>(),
+            hWnd = _messageWindowHandle,
+            uID = 1,
+            uFlags = NifInfo,
+            szTip = string.Empty,
+            szInfoTitle = safeTitle,
+            szInfo = safeMessage,
+            dwInfoFlags = isWarning ? NiifWarning : NiifInfo
+        };
+
+        _ = Shell_NotifyIconW(NimModify, ref data);
+    }
+
     public void Dispose()
     {
         if (_disposed)
@@ -135,7 +168,9 @@ public sealed class TrayIconController : IDisposable
             uFlags = NifMessage | NifIcon | NifTip,
             uCallbackMessage = WmTrayCallback,
             hIcon = LoadIconW(nint.Zero, new nint(32512)),
-            szTip = truncated
+            szTip = truncated,
+            szInfo = string.Empty,
+            szInfoTitle = string.Empty
         };
     }
 
@@ -144,7 +179,7 @@ public sealed class TrayIconController : IDisposable
         if (msg == WmTrayCallback)
         {
             uint mouseEvent = (uint)(lParam.ToInt64() & 0xFFFF);
-            if (mouseEvent == WmLButtonUp)
+            if (mouseEvent == WmLButtonUp || mouseEvent == NinBalloonUserClick)
             {
                 _callbacks.OpenMainWindow();
                 return nint.Zero;
@@ -180,7 +215,11 @@ public sealed class TrayIconController : IDisposable
             _ = AppendMenuW(menu, MfString, CmdChangePassword, _localization.GetString("ActionChangePassword"));
             _ = AppendMenuW(menu, MfSeparator, 0, null);
             _ = AppendMenuW(menu, MfString, CmdSettings, _localization.GetString("ActionSettings"));
-            _ = AppendMenuW(menu, MfString, CmdLogs, _localization.GetString("ActionLogs"));
+            if (AdvancedModeEnabled)
+            {
+                _ = AppendMenuW(menu, MfString, CmdLogs, _localization.GetString("ActionLogs"));
+            }
+
             _ = AppendMenuW(menu, MfString, CmdHelp, _localization.GetString("ActionHelp"));
             _ = AppendMenuW(menu, MfString, CmdAbout, _localization.GetString("ActionAbout"));
             _ = AppendMenuW(menu, MfSeparator, 0, null);
@@ -248,6 +287,14 @@ public sealed class TrayIconController : IDisposable
         public nint hIcon;
         [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
         public string szTip;
+        public uint dwState;
+        public uint dwStateMask;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)]
+        public string szInfo;
+        public uint uTimeoutOrVersion;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)]
+        public string szInfoTitle;
+        public uint dwInfoFlags;
     }
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]

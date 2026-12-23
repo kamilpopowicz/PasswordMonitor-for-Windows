@@ -17,7 +17,8 @@ public sealed record AppSettings(
     bool AutomaticUpdateChecks = true,
     [property: JsonPropertyName(WorkdayAlertConfig.EnabledKey)] bool WorkdayShiftEnabled = WorkdayAlertConfig.DefaultEnabled,
     [property: JsonPropertyName(WorkdayAlertConfig.RegionKey)] string WorkdayHolidayRegion = "auto",
-    [property: JsonPropertyName(WorkdayAlertConfig.ExtraBufferKey)] int WorkdayExtraBuffer = WorkdayAlertConfig.DefaultExtraWorkdayBuffer)
+    [property: JsonPropertyName(WorkdayAlertConfig.ExtraBufferKey)] int WorkdayExtraBuffer = WorkdayAlertConfig.DefaultExtraWorkdayBuffer,
+    [property: JsonPropertyName("advanced_mode_enabled")] bool AdvancedModeEnabled = false)
 {
     public static AppSettings Defaults { get; } = new();
 

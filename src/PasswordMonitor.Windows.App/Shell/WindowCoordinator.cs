@@ -22,6 +22,7 @@ public sealed class WindowCoordinator
 {
     private readonly Dictionary<AppWindowKind, Window> _openWindows = new();
     private readonly ThemeService _themeService;
+    private bool _isQuitting;
 
     public WindowCoordinator(ThemeService themeService)
     {
@@ -34,6 +35,7 @@ public sealed class WindowCoordinator
     {
         if (_openWindows.TryGetValue(kind, out Window? existing))
         {
+            existing.AppWindow?.Show();
             BringToForeground(existing);
             return existing;
         }
@@ -41,6 +43,18 @@ public sealed class WindowCoordinator
         Window created = factory();
         _openWindows[kind] = created;
         created.Closed += (_, _) => _openWindows.Remove(kind);
+        if (kind == AppWindowKind.MainStatus && created.AppWindow is AppWindow mainAppWindow)
+        {
+            mainAppWindow.Closing += (_, args) =>
+            {
+                if (!_isQuitting)
+                {
+                    args.Cancel = true;
+                    mainAppWindow.Hide();
+                }
+            };
+        }
+
         ConfigureWindowGeometry(kind, created);
         _themeService.ApplyTheme(_themeService.CurrentMode, [created]);
         BringToForeground(created);
@@ -49,6 +63,7 @@ public sealed class WindowCoordinator
 
     public void CloseAll()
     {
+        _isQuitting = true;
         foreach (Window window in _openWindows.Values.ToArray())
         {
             window.Close();

@@ -90,28 +90,32 @@
           Click="OnChangePasswordClicked" />
       </StackPanel>
 
-      <!-- Equal-width navigation row -->
-      <Grid ColumnSpacing="8">
+      <!-- Equal-width navigation row (2 columns in Simple Mode, 3 in Advanced Mode) -->
+      <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="*" />
+          <ColumnDefinition x:Name="LogsColumn" Width="0" />
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <Button
           x:Name="SettingsButton"
           Grid.Column="0"
+          Margin="0,0,4,0"
           HorizontalAlignment="Stretch"
           CornerRadius="{StaticResource PMControlCornerRadius}"
           Click="OnOpenSettingsClicked" />
         <Button
           x:Name="LogsButton"
           Grid.Column="1"
+          Visibility="Collapsed"
+          Margin="4,0,4,0"
           HorizontalAlignment="Stretch"
           CornerRadius="{StaticResource PMControlCornerRadius}"
           Click="OnOpenLogsClicked" />
         <Button
           x:Name="HelpButton"
           Grid.Column="2"
+          Margin="4,0,0,0"
           HorizontalAlignment="Stretch"
           CornerRadius="{StaticResource PMControlCornerRadius}"
           Click="OnOpenHelpClicked" />

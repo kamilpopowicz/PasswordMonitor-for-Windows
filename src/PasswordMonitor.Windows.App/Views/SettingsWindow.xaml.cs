@@ -63,6 +63,8 @@ public sealed partial class SettingsWindow : Window
         LanguageLabel.Text = _localization.GetString("SettingsLanguageLabel");
         ThemeLabel.Text = _localization.GetString("SettingsThemeLabel");
         LaunchAtLoginCheckBox.Content = _localization.GetString("SettingsLaunchAtLogin");
+        AdvancedModeToggle.Header = _localization.GetString("SettingsAdvancedModeToggle");
+        AdvancedModeSubtitleText.Text = _localization.GetString("SettingsAdvancedModeSubtitle");
 
         LanguageComboBox.Items.Clear();
         LanguageComboBox.Items.Add("System");
@@ -151,10 +153,11 @@ public sealed partial class SettingsWindow : Window
         };
 
         LaunchAtLoginCheckBox.IsChecked = settings.LaunchAtLogin;
+        AdvancedModeToggle.IsOn = settings.AdvancedModeEnabled;
         WarningThresholdBox.Value = settings.WarningThresholdDays;
 
         WorkdayShiftToggle.IsOn = settings.WorkdayShiftEnabled;
-        WorkdayOptionsExpander.Visibility = settings.WorkdayShiftEnabled ? Visibility.Visible : Visibility.Collapsed;
+        ApplyAdvancedModeVisibility();
 
         HolidayRegion parsedRegion = HolidayCalendarProvider.TryParseRegion(settings.WorkdayHolidayRegion, out HolidayRegion r)
             ? r
@@ -241,6 +244,11 @@ public sealed partial class SettingsWindow : Window
             acc.Invoked += (_, args) =>
             {
                 args.Handled = true;
+                if (!AdvancedModeToggle.IsOn && (tabIndex == 2 || tabIndex == 3))
+                {
+                    return;
+                }
+
                 SelectTab(tabIndex);
             };
             root.KeyboardAccelerators.Add(acc);
@@ -275,7 +283,26 @@ public sealed partial class SettingsWindow : Window
 
     private void OnWorkdayShiftToggled(object sender, RoutedEventArgs e)
     {
-        WorkdayOptionsExpander.Visibility = WorkdayShiftToggle.IsOn ? Visibility.Visible : Visibility.Collapsed;
+        ApplyAdvancedModeVisibility();
+    }
+
+    private void OnAdvancedModeToggled(object sender, RoutedEventArgs e)
+    {
+        ApplyAdvancedModeVisibility();
+    }
+
+    private void ApplyAdvancedModeVisibility()
+    {
+        bool adv = AdvancedModeToggle.IsOn;
+        DirectoryTabButton.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
+        AdvancedTabButton.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
+        AdvancedNotificationsSection.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
+        WorkdayOptionsExpander.Visibility = (adv && WorkdayShiftToggle.IsOn) ? Visibility.Visible : Visibility.Collapsed;
+
+        if (!adv && (_selectedTabIndex == 2 || _selectedTabIndex == 3))
+        {
+            SelectTab(0);
+        }
     }
 
     private void OnTestNotificationClicked(object sender, RoutedEventArgs e) => _onTestNotification();
@@ -328,7 +355,8 @@ public sealed partial class SettingsWindow : Window
             AutomaticUpdateChecks: AutoUpdateChecksCheckBox.IsChecked == true,
             WorkdayShiftEnabled: WorkdayShiftToggle.IsOn,
             WorkdayHolidayRegion: HolidayCalendarProvider.ToConfigValue(selectedRegion),
-            WorkdayExtraBuffer: extraBuffer);
+            WorkdayExtraBuffer: extraBuffer,
+            AdvancedModeEnabled: AdvancedModeToggle.IsOn);
 
         AppSettings validated = SettingsValidator.ValidateAndNormalize(candidate).Normalized;
         _workingSettings = validated;

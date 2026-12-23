@@ -121,6 +121,18 @@
             <TextBlock x:Name="ThemeLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
             <ComboBox x:Name="ThemeComboBox" Width="220" />
             <CheckBox x:Name="LaunchAtLoginCheckBox" />
+            <Border
+              Height="1"
+              Margin="0,4,0,4"
+              Background="{ThemeResource PMPanelStrokeBrush}" />
+            <StackPanel Spacing="{StaticResource PMTightSpacing}">
+              <ToggleSwitch x:Name="AdvancedModeToggle" Toggled="OnAdvancedModeToggled" />
+              <TextBlock
+                x:Name="AdvancedModeSubtitleText"
+                Foreground="{ThemeResource PMTextSecondaryBrush}"
+                Style="{ThemeResource CaptionTextBlockStyle}"
+                TextWrapping="Wrap" />
+            </StackPanel>
           </StackPanel>
 
           <!-- Notifications Tab -->
@@ -162,11 +174,16 @@
 
             <TextBlock x:Name="NotificationTimeLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
             <TextBox x:Name="NotificationTimeBox" Width="160" HorizontalAlignment="Left" />
-            <TextBlock x:Name="QuietHoursStartLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
-            <TextBox x:Name="QuietHoursStartBox" Width="160" HorizontalAlignment="Left" />
-            <TextBlock x:Name="QuietHoursEndLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
-            <TextBox x:Name="QuietHoursEndBox" Width="160" HorizontalAlignment="Left" />
-            <Button x:Name="TestNotificationButton" Click="OnTestNotificationClicked" />
+            <StackPanel
+              x:Name="AdvancedNotificationsSection"
+              Visibility="Collapsed"
+              Spacing="{StaticResource PMCardSpacing}">
+              <TextBlock x:Name="QuietHoursStartLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+              <TextBox x:Name="QuietHoursStartBox" Width="160" HorizontalAlignment="Left" />
+              <TextBlock x:Name="QuietHoursEndLabel" Foreground="{ThemeResource PMTextPrimaryBrush}" />
+              <TextBox x:Name="QuietHoursEndBox" Width="160" HorizontalAlignment="Left" />
+              <Button x:Name="TestNotificationButton" Click="OnTestNotificationClicked" />
+            </StackPanel>
           </StackPanel>
 
           <!-- Directory Tab -->

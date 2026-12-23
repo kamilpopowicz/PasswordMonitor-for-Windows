@@ -4,6 +4,7 @@ using PasswordMonitor.Windows.App.Shell;
 using PasswordMonitor.Windows.App.Views;
 using PasswordMonitor.Windows.Core.Diagnostics;
 using PasswordMonitor.Windows.Core.Directory;
+using PasswordMonitor.Windows.Core.Domain;
 using PasswordMonitor.Windows.Core.Help;
 using PasswordMonitor.Windows.Core.Notifications;
 using PasswordMonitor.Windows.Core.PasswordChange;
@@ -85,7 +86,7 @@ public partial class App : Application
         _logger.Log(
             LogSeverity.Info,
             "Settings",
-            $"Settings loaded at launch: threshold={_settings.WarningThresholdDays}d, workdayShift={_settings.WorkdayShiftEnabled}, holidayRegion={_settings.WorkdayHolidayRegion}, workdayBuffer={_settings.WorkdayExtraBuffer}, notify={_settings.NotificationTime}, quiet={_settings.QuietHoursStart}-{_settings.QuietHoursEnd}, autoUpdate={_settings.AutomaticUpdateChecks}.");
+            $"Settings loaded at launch: threshold={_settings.WarningThresholdDays}d, workdayShift={_settings.WorkdayShiftEnabled}, holidayRegion={_settings.WorkdayHolidayRegion}, workdayBuffer={_settings.WorkdayExtraBuffer}, notify={_settings.NotificationTime}, quiet={_settings.QuietHoursStart}-{_settings.QuietHoursEnd}, autoUpdate={_settings.AutomaticUpdateChecks}, advancedMode={_settings.AdvancedModeEnabled}.");
 
         OpenMainStatusWindow();
 
@@ -99,7 +100,10 @@ public partial class App : Application
                 OpenLogs: OpenLogsWindow,
                 OpenHelp: () => _helpRouter?.OpenGeneralFaq(),
                 OpenAbout: OpenAboutWindow,
-                QuitApp: QuitApplication));
+                QuitApp: QuitApplication))
+        {
+            AdvancedModeEnabled = _settings.AdvancedModeEnabled
+        };
         _trayController.Initialize(_localization.GetString("AppTitle"));
 
         _powerMonitor = new SessionAndPowerMonitor(() => _ = RefreshPasswordStatusAsync(NotificationCheckReason.Automatic));
@@ -131,9 +135,13 @@ public partial class App : Application
                 return _mainWindow;
             });
 
-        if (win is MainStatusWindow main && _currentState is not null)
+        if (win is MainStatusWindow main)
         {
-            main.RenderState(_currentState);
+            main.SetAdvancedMode(_settings.AdvancedModeEnabled);
+            if (_currentState is not null)
+            {
+                main.RenderState(_currentState);
+            }
         }
     }
 
@@ -248,6 +256,11 @@ public partial class App : Application
         }
 
         DateTimeOffset testExpiry = DateTimeOffset.UtcNow.AddDays(2).AddHours(4);
+        _trayController?.ShowSystemNotification(
+            _localization.GetString("ToastTestTitle"),
+            _localization.GetString("ToastTestBody"),
+            isWarning: true);
+
         _ = _windowCoordinator.ShowOrActivate(
             AppWindowKind.ExpirationAlert,
             () => new ExpirationAlertWindow(
@@ -276,6 +289,12 @@ public partial class App : Application
         }
 
         _localization?.SetLanguage(updated.AppLanguage);
+        _mainWindow?.SetAdvancedMode(updated.AdvancedModeEnabled);
+        if (_trayController is not null)
+        {
+            _trayController.AdvancedModeEnabled = updated.AdvancedModeEnabled;
+        }
+
         if (_themeService is not null && _windowCoordinator is not null)
         {
             _themeService.ApplyTheme(ParseThemeMode(updated.ThemeMode), _windowCoordinator.OpenWindows);
@@ -358,6 +377,14 @@ public partial class App : Application
         _notificationState = decision.UpdatedState;
         if (decision.ShouldNotify && result.Snapshot?.ExpirationUtc is DateTimeOffset expiryUtc && _windowCoordinator is not null)
         {
+            string remainingText = _currentState?.RemainingUnit is RemainingTimeUnit unit
+                ? _localization.FormatRemainingUnit(unit)
+                : $"{_settings.WarningThresholdDays}d";
+            _trayController?.ShowSystemNotification(
+                _localization.GetString("ToastExpiryTitle"),
+                _localization.Format("ToastExpiryBodyFormat", remainingText),
+                isWarning: true);
+
             _ = _windowCoordinator.ShowOrActivate(
                 AppWindowKind.ExpirationAlert,
                 () => new ExpirationAlertWindow(
