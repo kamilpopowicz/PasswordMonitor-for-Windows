@@ -28,11 +28,11 @@ body:
       description: Which part of the application does this relate to?
       options:
         - "System Tray & Main Status Window"
-        - "Modal Expiration Alert & Weekend Guard"
+        - "Modal Expiration Alert, Weekend Guard & Holiday Shift"
         - "Active Directory Read & Offline Cache"
         - "Domain Password Change & SSO Guidance"
         - "Background Startup, Wake & Notifications"
-        - "Settings (Icon-Rail UI)"
+        - "Settings & In-App Help / FAQ"
         - "Logs & Diagnostics"
         - "Auto-Updater & MSIX Installer"
         - "Theme & Localization (EN/PL)"
