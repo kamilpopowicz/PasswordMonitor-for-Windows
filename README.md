@@ -118,7 +118,7 @@ python scripts/check_localizations.py
 dotnet test tests/PasswordMonitor.Windows.Tests/PasswordMonitor.Windows.Tests.csproj -c Release --filter "Tier=Unit|Tier=MockedIntegration|Tier=SecurityNegative"
 
 # 3. Publish self-contained unpackaged x64 app
-dotnet publish src/PasswordMonitor.Windows.App/PasswordMonitor.Windows.App.csproj -c Release -r win-x64 -p:Platform=x64 -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -o publish/win-x64
+dotnet publish src/PasswordMonitor.Windows.App/PasswordMonitor.Windows.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -o publish/win-x64
 ```
 
 ---

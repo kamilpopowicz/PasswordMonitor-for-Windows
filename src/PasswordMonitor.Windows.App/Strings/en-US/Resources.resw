@@ -307,4 +307,13 @@
   <data name="SettingsHelpNotificationsGuide" xml:space="preserve"><value>Notification &amp; Quiet Hours guide</value></data>
   <data name="SettingsHelpWorkdayGuide" xml:space="preserve"><value>Weekends &amp; public holidays guide</value></data>
   <data name="SettingsHelpLogsGuide" xml:space="preserve"><value>How to collect logs for IT support</value></data>
+
+  <data name="PasswordChangeSuccessTitle" xml:space="preserve"><value>Domain password changed!</value></data>
+  <data name="PasswordChangeNextStepsHeader" xml:space="preserve"><value>IMPORTANT — Complete these 3 steps now:</value></data>
+  <data name="PasswordChangeStep1" xml:space="preserve"><value>Stay connected to your corporate network or VPN.</value></data>
+  <data name="PasswordChangeStep2" xml:space="preserve"><value>Press Win + L (Lock Windows) and sign back in using your NEW password to update Windows logon cache and Kerberos.</value></data>
+  <data name="PasswordChangeStep3" xml:space="preserve"><value>Reconnect VPN or sign in again in corporate apps if prompted.</value></data>
+  <data name="PasswordChangeCredentialNote" xml:space="preserve"><value>PasswordMonitor never modifies or deletes Windows Credential Manager entries.</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>Done</value></data>
+  <data name="ActionOpenFullGuide" xml:space="preserve"><value>Full guide (Help &amp; FAQ)</value></data>
 </root>

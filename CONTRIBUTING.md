@@ -26,7 +26,7 @@ dotnet test tests/PasswordMonitor.Windows.Tests/PasswordMonitor.Windows.Tests.cs
 dotnet build PasswordMonitor.Windows.sln -c Release
 
 # Publish self-contained x64 verification bundle
-dotnet publish src/PasswordMonitor.Windows.App/PasswordMonitor.Windows.App.csproj -c Release -r win-x64 -p:Platform=x64 -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -o publish/win-x64
+dotnet publish src/PasswordMonitor.Windows.App/PasswordMonitor.Windows.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -o publish/win-x64
 ```
 
 ## Pull Request Guidelines

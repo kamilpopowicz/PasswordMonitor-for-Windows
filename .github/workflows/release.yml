@@ -63,9 +63,9 @@ jobs:
       - name: Build ManifestSigner tool
         run: dotnet build tools/ManifestSigner/ManifestSigner.csproj -c Release
 
-      - name: Publish unpackaged verification bundle (x64)
+      - name: Publish self-contained unpackaged verification bundle (x64)
         run: |
-          dotnet publish src/PasswordMonitor.Windows.App/PasswordMonitor.Windows.App.csproj -c Release -r win-x64 -p:Platform=x64 -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -o publish/win-x64
+          dotnet publish src/PasswordMonitor.Windows.App/PasswordMonitor.Windows.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -o publish/win-x64
 
       - name: Package zip and compute SHA-256
         shell: pwsh

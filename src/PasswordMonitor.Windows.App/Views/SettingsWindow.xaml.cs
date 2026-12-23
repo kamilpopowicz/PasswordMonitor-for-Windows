@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using PasswordMonitor.Windows.App.Services;
 using PasswordMonitor.Windows.Core.Domain;
 using PasswordMonitor.Windows.Core.Help;
@@ -17,6 +19,7 @@ public sealed partial class SettingsWindow : Window
     private readonly Action _onDeleteLocalData;
     private readonly Action<TroubleshootingDestination> _onOpenHelp;
     private AppSettings _workingSettings;
+    private int _selectedTabIndex;
 
     public SettingsWindow(
         AppSettings initialSettings,
@@ -41,15 +44,20 @@ public sealed partial class SettingsWindow : Window
         BindSettings(_workingSettings);
         SelectTab(0);
         WireTabShortcuts();
+
+        if (Content is FrameworkElement root)
+        {
+            root.ActualThemeChanged += (_, _) => UpdateActiveTabHighlight();
+        }
     }
 
     private void ApplyLocalizedLabels(string domainSummary)
     {
         Title = _localization.GetString("SettingsTitle");
-        GeneralTabButton.Content = _localization.GetString("SettingsTabGeneral");
-        NotificationsTabButton.Content = _localization.GetString("SettingsTabNotifications");
-        DirectoryTabButton.Content = _localization.GetString("SettingsTabDirectory");
-        AdvancedTabButton.Content = _localization.GetString("SettingsTabAdvanced");
+        GeneralTabLabel.Text = _localization.GetString("SettingsTabGeneral");
+        NotificationsTabLabel.Text = _localization.GetString("SettingsTabNotifications");
+        DirectoryTabLabel.Text = _localization.GetString("SettingsTabDirectory");
+        AdvancedTabLabel.Text = _localization.GetString("SettingsTabAdvanced");
         HelpTabLabel.Text = _localization.GetString("SettingsTabHelp");
 
         LanguageLabel.Text = _localization.GetString("SettingsLanguageLabel");
@@ -174,11 +182,48 @@ public sealed partial class SettingsWindow : Window
 
     private void SelectTab(int index)
     {
+        _selectedTabIndex = index;
         GeneralPanel.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;
         NotificationsPanel.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
         DirectoryPanel.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
         AdvancedPanel.Visibility = index == 3 ? Visibility.Visible : Visibility.Collapsed;
         HelpPanel.Visibility = index == 4 ? Visibility.Visible : Visibility.Collapsed;
+        UpdateActiveTabHighlight();
+    }
+
+    private void UpdateActiveTabHighlight()
+    {
+        Brush? activeFill = ResolveThemeBrush(Content as FrameworkElement, "PMSidebarActiveFillBrush");
+        Brush? activeStroke = ResolveThemeBrush(Content as FrameworkElement, "PMSidebarActiveStrokeBrush");
+        Brush transparent = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+
+        Button[] tabs = [GeneralTabButton, NotificationsTabButton, DirectoryTabButton, AdvancedTabButton, HelpTabButton];
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            bool active = i == _selectedTabIndex;
+            tabs[i].Background = active && activeFill is not null ? activeFill : transparent;
+            tabs[i].BorderBrush = active && activeStroke is not null ? activeStroke : transparent;
+        }
+    }
+
+    private static Brush? ResolveThemeBrush(FrameworkElement? root, string key)
+    {
+        if (Application.Current.Resources.MergedDictionaries is { Count: > 0 } merged)
+        {
+            string themeKey = root?.ActualTheme == ElementTheme.Light ? "Light" : "Dark";
+            foreach (ResourceDictionary dict in merged)
+            {
+                if (dict.ThemeDictionaries.TryGetValue(themeKey, out object? tdObj)
+                    && tdObj is ResourceDictionary td
+                    && td.TryGetValue(key, out object? brushObj)
+                    && brushObj is Brush themedBrush)
+                {
+                    return themedBrush;
+                }
+            }
+        }
+
+        return Application.Current.Resources.TryGetValue(key, out object? fallback) && fallback is Brush b ? b : null;
     }
 
     private void WireTabShortcuts()

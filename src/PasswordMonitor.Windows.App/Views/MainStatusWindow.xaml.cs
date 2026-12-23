@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using PasswordMonitor.Windows.App.Services;
 using PasswordMonitor.Windows.Core;
 using PasswordMonitor.Windows.Core.Domain;
@@ -44,6 +45,17 @@ public sealed partial class MainStatusWindow : Window
         InitializeComponent();
         ApplyLocalizedLabels();
         WireKeyboardShortcuts();
+
+        if (Content is FrameworkElement root)
+        {
+            root.ActualThemeChanged += (_, _) =>
+            {
+                if (_lastState is not null)
+                {
+                    ApplySeverityBrushes(_lastState);
+                }
+            };
+        }
     }
 
     public void RenderState(AppSemanticState state)
@@ -90,8 +102,48 @@ public sealed partial class MainStatusWindow : Window
             LastCheckedText.Text = string.Empty;
         }
 
+        ApplySeverityBrushes(state);
+
         CheckNowButton.IsEnabled = !state.IsCheckingInBackground;
         ChangePasswordButton.IsEnabled = state.PasswordChangeGate == PasswordChangeGateState.Available;
+    }
+
+    private void ApplySeverityBrushes(AppSemanticState state)
+    {
+        string brushKey = state.StatusKind switch
+        {
+            AppStatusKind.Healthy or AppStatusKind.PasswordNeverExpires => "PMSuccessBrush",
+            AppStatusKind.Warning or AppStatusKind.OfflineCache or AppStatusKind.VpnRequiredOrDcUnavailable => "PMWarningBrush",
+            AppStatusKind.Critical or AppStatusKind.Expired or AppStatusKind.MustChangeAtNextLogon or AppStatusKind.ErrorFatal or AppStatusKind.ErrorRecoverable or AppStatusKind.CriticalUpdateRequired => "PMDangerBrush",
+            _ => "PMAccentBrush"
+        };
+
+        Brush? brush = ResolveThemeBrush(Content as FrameworkElement, brushKey);
+        if (brush is not null)
+        {
+            HeroCountdownText.Foreground = brush;
+            LifetimeProgressBar.Foreground = brush;
+        }
+    }
+
+    private static Brush? ResolveThemeBrush(FrameworkElement? root, string key)
+    {
+        if (Application.Current.Resources.MergedDictionaries is { Count: > 0 } merged)
+        {
+            string themeKey = root?.ActualTheme == ElementTheme.Light ? "Light" : "Dark";
+            foreach (ResourceDictionary dict in merged)
+            {
+                if (dict.ThemeDictionaries.TryGetValue(themeKey, out object? tdObj)
+                    && tdObj is ResourceDictionary td
+                    && td.TryGetValue(key, out object? brushObj)
+                    && brushObj is Brush themedBrush)
+                {
+                    return themedBrush;
+                }
+            }
+        }
+
+        return Application.Current.Resources.TryGetValue(key, out object? fallback) && fallback is Brush b ? b : null;
     }
 
     private void ApplyLocalizedLabels()
@@ -101,14 +153,16 @@ public sealed partial class MainStatusWindow : Window
         ChangePasswordButton.Content = _localization.GetString("ActionChangePassword");
         SettingsButton.Content = _localization.GetString("ActionSettings");
         LogsButton.Content = _localization.GetString("ActionLogs");
-        HelpButton.Content = _localization.GetString("ActionHelp");
+        HelpButton.Content = _localization.GetString("SettingsTabHelp");
         AboutButton.Content = _localization.GetString("ActionAbout");
         QuitButton.Content = _localization.GetString("ActionQuit");
 
-        string version = Assembly.GetExecutingAssembly()
+        string rawVersion = Assembly.GetExecutingAssembly()
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
             ?? "0.9.0-rc.1";
-        VersionFooterText.Text = $"{AppMetadata.ProductName} v{version}";
+        int plusIdx = rawVersion.IndexOf('+', StringComparison.Ordinal);
+        string cleanVersion = plusIdx > 0 ? rawVersion[..plusIdx] : rawVersion;
+        VersionFooterText.Text = $"{AppMetadata.ProductName} v{cleanVersion}";
     }
 
     private void WireKeyboardShortcuts()

@@ -307,4 +307,13 @@
   <data name="SettingsHelpNotificationsGuide" xml:space="preserve"><value>Poradnik powiadomień i godzin ciszy</value></data>
   <data name="SettingsHelpWorkdayGuide" xml:space="preserve"><value>Jak działają weekendy i święta</value></data>
   <data name="SettingsHelpLogsGuide" xml:space="preserve"><value>Jak bezpiecznie pobrać logi dla wsparcia IT</value></data>
+
+  <data name="PasswordChangeSuccessTitle" xml:space="preserve"><value>Hasło domenowe zostało zmienione!</value></data>
+  <data name="PasswordChangeNextStepsHeader" xml:space="preserve"><value>WAŻNE — wykonaj teraz te 3 kroki:</value></data>
+  <data name="PasswordChangeStep1" xml:space="preserve"><value>Pozostań połączony z siecią firmową lub firmowym VPN.</value></data>
+  <data name="PasswordChangeStep2" xml:space="preserve"><value>Naciśnij Win + L (Zablokuj Windows) i zaloguj się NOWYM hasłem, aby zaktualizować lokalne poświadczenia logowania i Kerberos.</value></data>
+  <data name="PasswordChangeStep3" xml:space="preserve"><value>Połącz ponownie VPN lub zaloguj się ponownie w aplikacjach firmowych, jeśli poproszą.</value></data>
+  <data name="PasswordChangeCredentialNote" xml:space="preserve"><value>PasswordMonitor nigdy nie modyfikuje ani nie usuwa wpisów Menedżera poświadczeń Windows.</value></data>
+  <data name="ActionDone" xml:space="preserve"><value>Gotowe</value></data>
+  <data name="ActionOpenFullGuide" xml:space="preserve"><value>Pełny przewodnik (Pomoc)</value></data>
 </root>

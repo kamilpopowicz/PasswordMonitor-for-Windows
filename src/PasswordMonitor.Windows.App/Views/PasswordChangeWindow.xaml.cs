@@ -40,10 +40,19 @@ public sealed partial class PasswordChangeWindow : Window
         ConfirmPasswordLabel.Text = _localization.GetString("PasswordConfirmLabel");
         AdvisoryNoteText.Text = _localization.GetString("PasswordStrengthAdvisoryNote");
         MismatchErrorText.Text = _localization.GetString("PasswordMismatchError");
-        PostChangeGuidanceText.Text = _localization.GetString("PostChangeGuidanceBody");
-        ContextualHelpButton.Content = _localization.GetString("ActionHelp");
+        ErrorHelpButton.Content = _localization.GetString("ActionHelp");
         SubmitButton.Content = _localization.GetString("ActionChangePassword");
         CloseButton.Content = _localization.GetString("ActionClose");
+
+        SuccessTitleText.Text = _localization.GetString("PasswordChangeSuccessTitle");
+        NextStepsHeaderText.Text = _localization.GetString("PasswordChangeNextStepsHeader");
+        Step1Text.Text = _localization.GetString("PasswordChangeStep1");
+        Step2Text.Text = _localization.GetString("PasswordChangeStep2");
+        Step3Text.Text = _localization.GetString("PasswordChangeStep3");
+        CredentialNoteText.Text = _localization.GetString("PasswordChangeCredentialNote");
+        SuccessHelpButton.Content = _localization.GetString("ActionOpenFullGuide");
+        SuccessDoneButton.Content = _localization.GetString("ActionDone");
+
         UpdateStrengthAndValidation();
     }
 
@@ -58,15 +67,23 @@ public sealed partial class PasswordChangeWindow : Window
         string next = NewPasswordBox.Password;
         string confirm = ConfirmPasswordBox.Password;
 
-        PasswordStrengthAssessment assessment = PasswordStrengthAnalyzer.Evaluate(next, current);
-        StrengthProgressBar.Value = assessment.Score;
-        StrengthLabel.Text = assessment.Level switch
+        if (next.Length == 0)
         {
-            PasswordStrengthLevel.Strong => _localization.GetString("PasswordStrengthStrong"),
-            PasswordStrengthLevel.Fair => _localization.GetString("PasswordStrengthFair"),
-            PasswordStrengthLevel.Weak => _localization.GetString("PasswordStrengthWeak"),
-            _ => _localization.GetString("PasswordStrengthVeryWeak")
-        };
+            StrengthSection.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            StrengthSection.Visibility = Visibility.Visible;
+            PasswordStrengthAssessment assessment = PasswordStrengthAnalyzer.Evaluate(next, current);
+            StrengthProgressBar.Value = assessment.Score;
+            StrengthLabel.Text = assessment.Level switch
+            {
+                PasswordStrengthLevel.Strong => _localization.GetString("PasswordStrengthStrong"),
+                PasswordStrengthLevel.Fair => _localization.GetString("PasswordStrengthFair"),
+                PasswordStrengthLevel.Weak => _localization.GetString("PasswordStrengthWeak"),
+                _ => _localization.GetString("PasswordStrengthVeryWeak")
+            };
+        }
 
         bool mismatch = confirm.Length > 0 && !string.Equals(next, confirm, StringComparison.Ordinal);
         MismatchErrorText.Visibility = mismatch ? Visibility.Visible : Visibility.Collapsed;
@@ -86,6 +103,7 @@ public sealed partial class PasswordChangeWindow : Window
         }
 
         _isSubmitting = true;
+        ErrorBanner.Visibility = Visibility.Collapsed;
         UpdateStrengthAndValidation();
 
         char[] currentChars = CurrentPasswordBox.Password.ToCharArray();
@@ -97,22 +115,22 @@ public sealed partial class PasswordChangeWindow : Window
                 .ChangeDomainPasswordAsync(currentChars, newChars, _getLastPasswordSetUtc())
                 .ConfigureAwait(true);
 
-            ResultBanner.Visibility = Visibility.Visible;
             _lastHelpTopic = TroubleshootingClassifier.TopicForPasswordChange(result.Outcome);
-            ContextualHelpButton.Visibility = Visibility.Visible;
             if (result.Succeeded)
             {
                 CurrentPasswordBox.Password = string.Empty;
                 NewPasswordBox.Password = string.Empty;
                 ConfirmPasswordBox.Password = string.Empty;
-                ResultBannerText.Text = _localization.GetString("PasswordChangeSuccessBanner");
-                PostChangeGuidanceText.Visibility = Visibility.Visible;
+
+                FormPanel.Visibility = Visibility.Collapsed;
+                SuccessPanel.Visibility = Visibility.Visible;
+
                 await _onSuccessRefresh().ConfigureAwait(true);
             }
             else
             {
-                PostChangeGuidanceText.Visibility = Visibility.Collapsed;
-                ResultBannerText.Text = MapFailureCopy(result.Outcome);
+                ErrorBannerText.Text = MapFailureCopy(result.Outcome);
+                ErrorBanner.Visibility = Visibility.Visible;
             }
         }
         finally
