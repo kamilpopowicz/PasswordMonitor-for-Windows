@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: "SemVer version without leading v (e.g. 0.9.0 or 1.0.0)"
+        description: "SemVer version without leading v (e.g. 0.9.1-rc.1 or 1.0.0)"
         required: true
         type: string
       urgency:
@@ -18,8 +18,11 @@ on:
       dry_run:
         description: "Build and test packaging without signing or publishing a GitHub Release"
         required: false
-        default: true
+        default: false
         type: boolean
+  push:
+    tags:
+      - "v*"
 
 permissions:
   contents: read
@@ -27,9 +30,18 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    outputs:
+      release_version: ${{ steps.version.outputs.release_version }}
+      tag_name: ${{ steps.version.outputs.tag_name }}
+      urgency: ${{ steps.version.outputs.urgency }}
+      is_prerelease: ${{ steps.version.outputs.is_prerelease }}
+      dry_run: ${{ steps.version.outputs.dry_run }}
     steps:
       - name: Checkout exact ref
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup .NET 10 LTS
         uses: actions/setup-dotnet@v4
@@ -41,15 +53,36 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Verify Directory.Build.props version matches input
+      - name: Resolve and verify version against Directory.Build.props
+        id: version
         shell: pwsh
         run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $ver = "${{ inputs.release_version }}".Trim()
+            $tag = "v$ver"
+            $urg = "${{ inputs.urgency }}"
+            $dry = "${{ inputs.dry_run }}".ToLowerInvariant()
+          } else {
+            $tag = "${{ github.ref_name }}".Trim()
+            $ver = $tag -replace '^v', ''
+            $urg = "normal"
+            $dry = "false"
+          }
+
           [xml]$props = Get-Content "Directory.Build.props"
           $projVersion = $props.Project.PropertyGroup.Version.Trim()
-          if ($projVersion -ne "${{ inputs.release_version }}") {
-            Write-Error "Directory.Build.props Version '$projVersion' does not match requested release_version '${{ inputs.release_version }}'."
+          if ($projVersion -ne $ver) {
+            Write-Error "Directory.Build.props Version '$projVersion' does not match requested release_version '$ver'."
             exit 1
           }
+
+          $isPre = if ($ver.StartsWith("0.") -or $ver.Contains("-")) { "true" } else { "false" }
+
+          "release_version=$ver" >> $env:GITHUB_OUTPUT
+          "tag_name=$tag" >> $env:GITHUB_OUTPUT
+          "urgency=$urg" >> $env:GITHUB_OUTPUT
+          "is_prerelease=$isPre" >> $env:GITHUB_OUTPUT
+          "dry_run=$dry" >> $env:GITHUB_OUTPUT
 
       - name: Run Theme Guard and Localization Guard
         run: |
@@ -63,7 +96,7 @@ jobs:
       - name: Build ManifestSigner tool
         run: dotnet build tools/ManifestSigner/ManifestSigner.csproj -c Release
 
-      - name: Publish self-contained unpackaged verification bundle (x64)
+      - name: Publish self-contained unpackaged bundle (x64)
         run: |
           dotnet publish src/PasswordMonitor.Windows.App/PasswordMonitor.Windows.App.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:PublishTrimmed=false -p:PublishSingleFile=false -p:PublishReadyToRun=false -o publish/win-x64
 
@@ -86,7 +119,7 @@ jobs:
           }
           Write-Host "Self-contained publish verification PASSED."
 
-      - name: Package zip and compute SHA-256
+      - name: Package zip, compute SHA-256, and extract release notes
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
@@ -99,10 +132,12 @@ jobs:
         with:
           name: windows-release-unsigned
           path: artifacts/
+          if-no-files-found: error
+          retention-days: 7
 
   publish:
     needs: build
-    if: inputs.dry_run == false
+    if: needs.build.outputs.dry_run != 'true'
     runs-on: windows-latest
     environment: release-signing
     permissions:
@@ -110,6 +145,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup .NET 10 LTS
         uses: actions/setup-dotnet@v4
@@ -125,19 +163,54 @@ jobs:
       - name: Sign update manifest in isolated release-signing environment
         env:
           UPDATE_MANIFEST_PRIVATE_KEY_BASE64: ${{ secrets.UPDATE_MANIFEST_PRIVATE_KEY_BASE64 }}
+        shell: pwsh
         run: |
-          dotnet run --project tools/ManifestSigner/ManifestSigner.csproj -c Release -- --asset-path artifacts/PasswordMonitorForWindows-x64.zip --version "${{ inputs.release_version }}" --key-id "passwordmonitor-windows-2026-12" --urgency "${{ inputs.urgency }}" --output artifacts/PasswordMonitorForWindows.update-manifest.json
+          $isPre = "${{ needs.build.outputs.is_prerelease }}" -eq "true"
+          if ([string]::IsNullOrWhiteSpace($env:UPDATE_MANIFEST_PRIVATE_KEY_BASE64)) {
+            if (-not $isPre) {
+              Write-Error "UPDATE_MANIFEST_PRIVATE_KEY_BASE64 is required for stable production releases (1.0.0+)."
+              exit 1
+            }
+            Write-Warning "UPDATE_MANIFEST_PRIVATE_KEY_BASE64 not configured; publishing pre-release without signed update manifest."
+            exit 0
+          }
+
+          dotnet run --project tools/ManifestSigner/ManifestSigner.csproj -c Release -- `
+            --asset-path artifacts/PasswordMonitorForWindows-x64.zip `
+            --version "${{ needs.build.outputs.release_version }}" `
+            --key-id "passwordmonitor-windows-2026-12" `
+            --urgency "${{ needs.build.outputs.urgency }}" `
+            --output artifacts/PasswordMonitorForWindows.update-manifest.json
 
       - name: Atomic draft-then-publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
         run: |
-          $tag = "v${{ inputs.release_version }}"
+          $tag = "${{ needs.build.outputs.tag_name }}"
           $title = "PasswordMonitor for Windows $tag"
-          gh release upload $tag artifacts/PasswordMonitorForWindows-x64.zip artifacts/PasswordMonitorForWindows-x64.zip.sha256 artifacts/PasswordMonitorForWindows.update-manifest.json --clobber
-          if ($LASTEXITCODE -ne 0) {
-            gh release create $tag artifacts/PasswordMonitorForWindows-x64.zip artifacts/PasswordMonitorForWindows-x64.zip.sha256 artifacts/PasswordMonitorForWindows.update-manifest.json --title "$title" --generate-notes
+          $isPre = "${{ needs.build.outputs.is_prerelease }}" -eq "true"
+
+          $assets = @(
+            "artifacts/PasswordMonitorForWindows-x64.zip",
+            "artifacts/PasswordMonitorForWindows-x64.zip.sha256"
+          )
+          if (Test-Path "artifacts/PasswordMonitorForWindows.update-manifest.json") {
+            $assets += "artifacts/PasswordMonitorForWindows.update-manifest.json"
+          }
+
+          gh release view $tag --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @assets --repo "${{ github.repository }}" --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+            $editArgs = @("release", "edit", $tag, "--repo", "${{ github.repository }}", "--draft=false", "--verify-tag", "--title", $title)
+            if ($isPre) { $editArgs += "--prerelease" }
+            & gh @editArgs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } else {
-            gh release edit $tag --draft=false --verify-tag --title "$title"
+            $createArgs = @("release", "create", $tag) + $assets + @("--repo", "${{ github.repository }}", "--title", $title, "--generate-notes", "--verify-tag")
+            if ($isPre) { $createArgs += "--prerelease" }
+            & gh @createArgs
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }

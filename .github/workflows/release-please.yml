@@ -2,16 +2,19 @@ name: Release Please
 
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
+    branches:
+      - main
+  workflow_dispatch: {}
 
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    if: github.repository == 'kamilpopowicz/PasswordMonitor-for-Windows'
     steps:
       - name: Run Release Please
         id: release
@@ -19,3 +22,15 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      - name: Trigger Windows Release Workflow
+        if: steps.release.outputs.release_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run release.yml \
+            --repo "${{ github.repository }}" \
+            --ref main \
+            -f release_version="${{ steps.release.outputs.version }}" \
+            -f urgency="normal" \
+            -f dry_run="false"

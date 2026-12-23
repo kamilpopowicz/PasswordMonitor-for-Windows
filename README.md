@@ -82,20 +82,26 @@
 
 ## Installation
 
-### Pre-PROD Verification Build (Current `0.9.x`)
+### Option 1: Quick Install via PowerShell (Recommended, No Admin Required)
 
-Until the signed `v1.0.0` MSIX release is published:
+Run in PowerShell to download the latest GitHub Release, verify SHA-256, install to `%LOCALAPPDATA%\Programs\PasswordMonitor`, create a Start Menu shortcut, and launch the app:
 
-1. Download the `windows-release-unsigned` artifact (`PasswordMonitorForWindows-x64.zip` and `PasswordMonitorForWindows-x64.zip.sha256`) from the latest successful [Windows Release Pipeline](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/actions/workflows/release.yml) run on `main`.
+```powershell
+irm https://raw.githubusercontent.com/kamilpopowicz/PasswordMonitor-for-Windows/main/scripts/install.ps1 | iex
+```
+
+### Option 2: Manual Download
+
+1. Download `PasswordMonitorForWindows-x64.zip` and `PasswordMonitorForWindows-x64.zip.sha256` from [GitHub Releases](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/releases) (or the latest `windows-release-unsigned` artifact in [Windows Release Pipeline](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/actions/workflows/release.yml)).
 2. Verify the SHA-256 hash in PowerShell:
    ```powershell
    $expected = (Get-Content .\PasswordMonitorForWindows-x64.zip.sha256).Split(' ')[0].ToLower()
    $actual = (Get-FileHash .\PasswordMonitorForWindows-x64.zip -Algorithm SHA256).Hash.ToLower()
    if ($expected -eq $actual) { "SHA-256 OK" } else { throw "SHA-256 MISMATCH" }
    ```
-3. Extract `PasswordMonitorForWindows-x64.zip` to a local folder (for example `%LOCALAPPDATA%\Programs\PasswordMonitor`) and launch `PasswordMonitor.Windows.App.exe`.
+3. Extract `PasswordMonitorForWindows-x64.zip` to a local folder (for example `%LOCALAPPDATA%\Programs\PasswordMonitor`) and launch `PasswordMonitor.Windows.App.exe` (self-contained — no separate `.NET 10` download required).
 
-> **Windows SmartScreen Note**: Unsigned pre-PROD builds trigger Windows SmartScreen on first launch. Click **More info** → **Run anyway** only after verifying the SHA-256 checksum from GitHub Actions. Signed `v1.0.0+` builds will ship from the isolated `release-signing` pipeline.
+> **Windows SmartScreen Note**: Unsigned pre-PROD builds trigger Windows SmartScreen on first launch. Click **More info** → **Run anyway** only after verifying the SHA-256 checksum. Signed `v1.0.0+` builds will ship from the isolated `release-signing` pipeline.
 
 ---
 
