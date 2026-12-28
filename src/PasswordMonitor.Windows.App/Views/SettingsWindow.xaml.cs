@@ -195,8 +195,15 @@ public sealed partial class SettingsWindow : Window
         AutoUpdateChecksCheckBox.IsChecked = settings.AutomaticUpdateChecks;
     }
 
+    private bool IsTabVisible(int index) => index is not (2 or 3) || AdvancedModeToggle.IsOn;
+
     private void SelectTab(int index)
     {
+        if (!IsTabVisible(index))
+        {
+            index = 0;
+        }
+
         _selectedTabIndex = index;
         GeneralPanel.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;
         NotificationsPanel.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
@@ -236,7 +243,7 @@ public sealed partial class SettingsWindow : Window
             acc.Invoked += (_, args) =>
             {
                 args.Handled = true;
-                if (!AdvancedModeToggle.IsOn && (tabIndex == 2 || tabIndex == 3))
+                if (!IsTabVisible(tabIndex))
                 {
                     return;
                 }
@@ -286,12 +293,12 @@ public sealed partial class SettingsWindow : Window
     private void ApplyAdvancedModeVisibility()
     {
         bool adv = AdvancedModeToggle.IsOn;
-        DirectoryTabButton.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
-        AdvancedTabButton.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
+        DirectoryTabButton.Visibility = IsTabVisible(2) ? Visibility.Visible : Visibility.Collapsed;
+        AdvancedTabButton.Visibility = IsTabVisible(3) ? Visibility.Visible : Visibility.Collapsed;
         AdvancedNotificationsSection.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
         WorkdayOptionsExpander.Visibility = (adv && WorkdayShiftToggle.IsOn) ? Visibility.Visible : Visibility.Collapsed;
 
-        if (!adv && (_selectedTabIndex == 2 || _selectedTabIndex == 3))
+        if (!IsTabVisible(_selectedTabIndex))
         {
             SelectTab(0);
         }

@@ -224,7 +224,7 @@
   <data name="FaqPwdChangeFailedSummary" xml:space="preserve"><value>Operacja zmiany hasła domenowego nie zakończyła się poprawnie.</value></data>
   <data name="FaqPwdChangeFailedCause" xml:space="preserve"><value>Mogło dojść do chwilowego zerwania połączenia VPN lub przekroczenia limitu czasu odpowiedzi kontrolera domeny.</value></data>
   <data name="FaqPwdChangeFailedStep1" xml:space="preserve"><value>Sprawdź stabilność połączenia z siecią firmową lub VPN.</value></data>
-  <data name="FaqPwdChangeFailedStep2" xml:space="preserve"><value>Otwórz Logi, aby odczytać dokładny kod PM-PWD (bez zapisywania żadnych haseł).</value></data>
+  <data name="FaqPwdChangeFailedStep2" xml:space="preserve"><value>Otwórz Logi (naciśnij Ctrl+L lub włącz Tryb zaawansowany w Ustawienia -&gt; Ogólne), aby odczytać dokładny kod PM-PWD bez zapisywania haseł.</value></data>
   <data name="FaqPwdChangeFailedStep3" xml:space="preserve"><value>Spróbuj ponownie lub skorzystaj z natywnego Ctrl+Alt+Del -&gt; Zmień hasło.</value></data>
   <data name="FaqPwdChangeFailedKeywords" xml:space="preserve"><value>PM-PWD-010 blad zmiany hasla timeout przerwane</value></data>
 
@@ -241,7 +241,7 @@
   <data name="FaqNotifPermissionCause" xml:space="preserve"><value>System Windows blokuje komunikaty, gdy powiadomienia aplikacji są wyłączone lub aktywne jest Skupienie.</value></data>
   <data name="FaqNotifPermissionStep1" xml:space="preserve"><value>Otwórz ustawienia Powiadomień Windows i włącz powiadomienia dla PasswordMonitor.</value></data>
   <data name="FaqNotifPermissionStep2" xml:space="preserve"><value>Sprawdź, czy tryb Nie przeszkadzać nie wycisza powiadomień w godzinach pracy.</value></data>
-  <data name="FaqNotifPermissionStep3" xml:space="preserve"><value>Użyj przycisku Testuj powiadomienie w Ustawienia -&gt; Powiadomienia.</value></data>
+  <data name="FaqNotifPermissionStep3" xml:space="preserve"><value>Włącz Tryb zaawansowany w Ustawienia -&gt; Ogólne, a następnie użyj przycisku Testuj powiadomienie w Ustawienia -&gt; Powiadomienia.</value></data>
   <data name="FaqNotifPermissionKeywords" xml:space="preserve"><value>powiadomienia toast skupienie nie przeszkadzać brak alertu</value></data>
 
   <data name="FaqStartupDisabledTitle" xml:space="preserve"><value>Aplikacja nie uruchamia się automatycznie po zalogowaniu do Windows</value></data>
@@ -255,7 +255,7 @@
   <data name="FaqNotifScheduleTitle" xml:space="preserve"><value>Dlaczego przypomnienie nie pojawiło się teraz?</value></data>
   <data name="FaqNotifScheduleSummary" xml:space="preserve"><value>Automatyczne alerty respektują próg ostrzegania, Godziny ciszy, 3-godzinną drzemkę i limit raz dziennie.</value></data>
   <data name="FaqNotifScheduleCause" xml:space="preserve"><value>Aplikacja nie przeszkadza poza progiem ostrzegania, w Godzinach ciszy, w trakcie drzemki ani gdy alert już dziś się pojawił.</value></data>
-  <data name="FaqNotifScheduleStep1" xml:space="preserve"><value>Sprawdź Próg ostrzegania, Godzinę codziennego powiadomienia i Godziny ciszy w Ustawienia -&gt; Powiadomienia.</value></data>
+  <data name="FaqNotifScheduleStep1" xml:space="preserve"><value>Sprawdź Próg ostrzegania i Godzinę codziennego powiadomienia w Ustawienia -&gt; Powiadomienia (włącz Tryb zaawansowany w Ustawienia -&gt; Ogólne, aby zobaczyć Godziny ciszy i Test powiadomienia).</value></data>
   <data name="FaqNotifScheduleStep2" xml:space="preserve"><value>Kliknij Sprawdź teraz, aby natychmiast sprawdzić stan (ręczne sprawdzenie omija drzemkę i Godziny ciszy).</value></data>
   <data name="FaqNotifScheduleStep3" xml:space="preserve"><value>Pamiętaj, że zaplanowana codzienna godzina powiadomienia zawsze nadpisuje aktywną drzemkę.</value></data>
   <data name="FaqNotifScheduleKeywords" xml:space="preserve"><value>godziny ciszy drzemka harmonogram prog wyciszone powiadomienie</value></data>
@@ -265,7 +265,7 @@
   <data name="FaqUpdateNetworkCause" xml:space="preserve"><value>Brak internetu, zapora firmowa lub proxy inspekcyjne TLS mogą blokować zapytania HTTPS do GitHuba.</value></data>
   <data name="FaqUpdateNetworkStep1" xml:space="preserve"><value>Sprawdź dostęp HTTPS do github.com i api.github.com.</value></data>
   <data name="FaqUpdateNetworkStep2" xml:space="preserve"><value>Sprawdzanie w tle ponawia próbę po godzinie przy błędzie (a po sukcesie sprawdza najwyżej raz na 24 godziny).</value></data>
-  <data name="FaqUpdateNetworkStep3" xml:space="preserve"><value>Otwórz Logi, aby sprawdzić kod PM-UPD-001.</value></data>
+  <data name="FaqUpdateNetworkStep3" xml:space="preserve"><value>Otwórz Logi (naciśnij Ctrl+L lub włącz Tryb zaawansowany w Ustawienia -&gt; Ogólne), aby sprawdzić kod PM-UPD-001.</value></data>
   <data name="FaqUpdateNetworkKeywords" xml:space="preserve"><value>PM-UPD-001 aktualizacja siec proxy zapora github tls 24h</value></data>
 
   <data name="FaqUpdateVerificationTitle" xml:space="preserve"><value>Aktualizacja odrzucona przez weryfikację podpisu lub skrótu (PM-UPD-002 / PM-UPD-003 / PM-UPD-004)</value></data>
@@ -273,7 +273,7 @@
   <data name="FaqUpdateVerificationCause" xml:space="preserve"><value>Każde wydanie wymaga poprawnego podpisu Ed25519 manifestu, skrótu SHA-256, zgodnego wydawcy oraz nowszej wersji.</value></data>
   <data name="FaqUpdateVerificationStep1" xml:space="preserve"><value>Nie omijaj weryfikacji ani nie instaluj niezweryfikowanych plików z nieoficjalnych źródeł.</value></data>
   <data name="FaqUpdateVerificationStep2" xml:space="preserve"><value>Odczekaj kilka minut i ponów próbę na wypadek uszkodzonej kopii w firmowym proxy.</value></data>
-  <data name="FaqUpdateVerificationStep3" xml:space="preserve"><value>Sprawdź Logi i zgłoś powtarzający się błąd przez oficjalne repozytorium GitHub.</value></data>
+  <data name="FaqUpdateVerificationStep3" xml:space="preserve"><value>Sprawdź Logi (naciśnij Ctrl+L lub włącz Tryb zaawansowany w Ustawienia -&gt; Ogólne) i zgłoś powtarzający się błąd przez oficjalne repozytorium GitHub.</value></data>
   <data name="FaqUpdateVerificationKeywords" xml:space="preserve"><value>PM-UPD-002 PM-UPD-003 PM-UPD-004 podpis ed25519 sha256 downgrade manifest</value></data>
 
   <data name="FaqUpdateInstallTitle" xml:space="preserve"><value>Instalacja aktualizacji nie powiodła się (PM-UPD-005)</value></data>
@@ -281,21 +281,21 @@
   <data name="FaqUpdateInstallCause" xml:space="preserve"><value>Zablokowane pliki, zbyt stara kompilacja Windows lub przerwane wdrożenie pakietu mogły zatrzymać instalację.</value></data>
   <data name="FaqUpdateInstallStep1" xml:space="preserve"><value>Zamknij otwarte okna dialogowe PasswordMonitor i ponów aktualizację z okna O aplikacji.</value></data>
   <data name="FaqUpdateInstallStep2" xml:space="preserve"><value>Upewnij się, że wersja Windows spełnia minimalne wymagania wydania.</value></data>
-  <data name="FaqUpdateInstallStep3" xml:space="preserve"><value>Sprawdź Logi pod kątem PM-UPD-005 lub pobierz oficjalne wydanie z GitHub Releases.</value></data>
+  <data name="FaqUpdateInstallStep3" xml:space="preserve"><value>Sprawdź Logi (naciśnij Ctrl+L lub włącz Tryb zaawansowany w Ustawienia -&gt; Ogólne) pod kątem PM-UPD-005 lub pobierz oficjalne wydanie z GitHub Releases.</value></data>
   <data name="FaqUpdateInstallKeywords" xml:space="preserve"><value>PM-UPD-005 instalacja msix pakiet blad wersja</value></data>
 
   <data name="FaqWorkdayHolidaysTitle" xml:space="preserve"><value>Jak działa przesuwanie powiadomień o weekendy i święta?</value></data>
   <data name="FaqWorkdayHolidaysSummary" xml:space="preserve"><value>Gdy pierwszy dzień przypomnienia wypada w weekend lub święto ustawowe, aplikacja powiadamia wcześniej w dzień roboczy.</value></data>
   <data name="FaqWorkdayHolidaysCause" xml:space="preserve"><value>Wszystkie kalendarze świąt (PL, US, GB, DE, CZ, SK, HU i Tylko weekendy) są liczone w 100% offline bez zapytań sieciowych.</value></data>
   <data name="FaqWorkdayHolidaysStep1" xml:space="preserve"><value>Otwórz Ustawienia -&gt; Powiadomienia i pozostaw włączony przełącznik Uwzględniaj weekendy i święta.</value></data>
-  <data name="FaqWorkdayHolidaysStep2" xml:space="preserve"><value>Rozwiń Własne ustawienia świąt i bufora, aby wybrać kalendarz kraju lub Tylko weekendy.</value></data>
+  <data name="FaqWorkdayHolidaysStep2" xml:space="preserve"><value>Włącz Tryb zaawansowany w Ustawienia -&gt; Ogólne, a następnie rozwiń Własne ustawienia świąt i bufora, aby wybrać kalendarz kraju lub Tylko weekendy.</value></data>
   <data name="FaqWorkdayHolidaysStep3" xml:space="preserve"><value>Ustaw dodatkowy zapas dni roboczych (0–5, domyślnie 1), aby dostosować wyprzedzenie przypomnień.</value></data>
   <data name="FaqWorkdayHolidaysKeywords" xml:space="preserve"><value>swieta weekendy dzien roboczy bufor wigilia wielkanoc kalendarz offline</value></data>
 
   <data name="FaqExportLogsTitle" xml:space="preserve"><value>Jak bezpiecznie pobrać i przekazać logi diagnostyczne</value></data>
   <data name="FaqExportLogsSummary" xml:space="preserve"><value>Wyeksportuj zanonimizowane logi dla wsparcia IT bez ujawniania haseł ani danych firmowych.</value></data>
   <data name="FaqExportLogsCause" xml:space="preserve"><value>Logi są zapisywane lokalnie z uprawnieniami tylko dla właściciela, a e-maile, loginy, ścieżki LDAP i sekrety są automatycznie maskowane.</value></data>
-  <data name="FaqExportLogsStep1" xml:space="preserve"><value>Otwórz Logi (Ctrl+L) z głównego okna lub ikony w zasobniku systemowym.</value></data>
+  <data name="FaqExportLogsStep1" xml:space="preserve"><value>Naciśnij Ctrl+L w dowolnym momencie, aby otworzyć Logi, lub włącz Tryb zaawansowany w Ustawienia -&gt; Ogólne, aby pokazać przycisk Logi w głównym oknie i zasobniku.</value></data>
   <data name="FaqExportLogsStep2" xml:space="preserve"><value>Kliknij Eksportuj, aby zapisać oczyszczoną kopię, lub Pokaż w Eksploratorze, aby otworzyć folder logów.</value></data>
   <data name="FaqExportLogsStep3" xml:space="preserve"><value>Przed załączeniem pliku do zgłoszenia IT lub na GitHubie przejrzyj jego treść.</value></data>
   <data name="FaqExportLogsKeywords" xml:space="preserve"><value>logi eksport eksplorator prywatnosc pii wsparcie diagnostyka ctrl+l</value></data>
