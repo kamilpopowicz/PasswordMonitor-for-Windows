@@ -323,4 +323,9 @@
   <data name="ToastTestBody" xml:space="preserve"><value>Windows notifications are working. Click to open PasswordMonitor.</value></data>
   <data name="ToastExpiryTitle" xml:space="preserve"><value>Domain password expiring soon</value></data>
   <data name="ToastExpiryBodyFormat" xml:space="preserve"><value>Time remaining: {0}. Click to open PasswordMonitor and change your password.</value></data>
+
+  <data name="SettingsDeleteApp" xml:space="preserve"><value>Delete app</value></data>
+  <data name="SettingsDeleteAppConfirmTitle" xml:space="preserve"><value>Delete app and local data?</value></data>
+  <data name="SettingsDeleteAppConfirmBody" xml:space="preserve"><value>This removes PasswordMonitor settings, logs, startup registration, Start Menu shortcut, Add/Remove Programs entry, and the installed app folder (Windows Credential Manager is never touched). The app will close immediately.</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Cancel</value></data>
 </root>

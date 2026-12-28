@@ -323,4 +323,9 @@
   <data name="ToastTestBody" xml:space="preserve"><value>Powiadomienia systemowe Windows działają. Kliknij, aby otworzyć aplikację.</value></data>
   <data name="ToastExpiryTitle" xml:space="preserve"><value>Twoje hasło domenowe wkrótce wygaśnie</value></data>
   <data name="ToastExpiryBodyFormat" xml:space="preserve"><value>Pozostało: {0}. Kliknij, aby otworzyć PasswordMonitor i zmienić hasło.</value></data>
+
+  <data name="SettingsDeleteApp" xml:space="preserve"><value>Usuń aplikację</value></data>
+  <data name="SettingsDeleteAppConfirmTitle" xml:space="preserve"><value>Usunąć aplikację i dane lokalne?</value></data>
+  <data name="SettingsDeleteAppConfirmBody" xml:space="preserve"><value>Spowoduje to usunięcie ustawień, logów, autostartu, skrótu w Menu Start, wpisu z Zainstalowanych aplikacji oraz folderu aplikacji (Menedżer poświadczeń Windows pozostaje nietknięty). Aplikacja zostanie natychmiast zamknięta.</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Anuluj</value></data>
 </root>

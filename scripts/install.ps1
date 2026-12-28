@@ -4,7 +4,8 @@
 .DESCRIPTION
   Downloads the latest PasswordMonitorForWindows-x64.zip and .sha256 from GitHub Releases,
   verifies SHA-256 integrity, installs to %LOCALAPPDATA%\Programs\PasswordMonitor,
-  creates a Start Menu shortcut, and launches the app.
+  registers a per-user Add/Remove Programs (Installed Apps) entry + Start Menu shortcut,
+  and launches the app.
 #>
 [CmdletBinding()]
 param(
@@ -17,6 +18,8 @@ $AssetName = "PasswordMonitorForWindows-x64.zip"
 $HashAssetName = "$AssetName.sha256"
 $InstallDir = Join-Path $env:LOCALAPPDATA "Programs\PasswordMonitor"
 $ExePath = Join-Path $InstallDir "PasswordMonitor.Windows.App.exe"
+$UninstallScriptPath = Join-Path $InstallDir "uninstall.ps1"
+$ArpRegPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PasswordMonitor"
 
 Write-Host "Checking latest PasswordMonitor for Windows release..." -ForegroundColor Cyan
 $headers = @{ "User-Agent" = "PasswordMonitor-Windows-Installer" }
@@ -46,6 +49,7 @@ if ($null -eq $zipAsset -or $null -eq $hashAsset) {
     throw "Release $($release.tag_name) is missing required assets ($AssetName / $HashAssetName)."
 }
 
+$displayVersion = ($release.tag_name -replace '^v', '')
 $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("PasswordMonitorInstall_" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
 
@@ -81,6 +85,45 @@ try {
         throw "Installed executable not found at $ExePath."
     }
 
+    # Write per-user uninstaller script invoked by Windows Installed Apps / Add or Remove Programs.
+    $uninstallScript = @'
+$ErrorActionPreference = "SilentlyContinue"
+Get-Process -Name "PasswordMonitor.Windows.App" | Stop-Process -Force
+Start-Sleep -Milliseconds 400
+
+Remove-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "PasswordMonitorForWindows" -Force
+Remove-Item -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PasswordMonitor" -Recurse -Force
+
+$shortcut = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\PasswordMonitor.lnk"
+if (Test-Path $shortcut) { Remove-Item -Path $shortcut -Force }
+
+$dataDir = Join-Path $env:LOCALAPPDATA "PasswordMonitor"
+if (Test-Path $dataDir) { Remove-Item -Path $dataDir -Recurse -Force }
+
+$installDir = Join-Path $env:LOCALAPPDATA "Programs\PasswordMonitor"
+if (Test-Path $installDir) {
+    Start-Process -FilePath "cmd.exe" -ArgumentList "/c ping -n 3 127.0.0.1 >nul & rmdir /s /q `"$installDir`"" -WindowStyle Hidden
+}
+'@
+    Set-Content -Path $UninstallScriptPath -Value $uninstallScript -Encoding UTF8
+
+    # Register per-user Add/Remove Programs (Windows Installed Apps) entry (no admin required).
+    $sizeBytes = (Get-ChildItem -Path $InstallDir -Recurse -File | Measure-Object -Property Length -Sum).Sum
+    $sizeKb = [int][Math]::Ceiling(($sizeBytes) / 1024.0)
+    $uninstallCmd = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$UninstallScriptPath`""
+
+    New-Item -Path $ArpRegPath -Force | Out-Null
+    Set-ItemProperty -Path $ArpRegPath -Name "DisplayName" -Value "PasswordMonitor for Windows" -Type String
+    Set-ItemProperty -Path $ArpRegPath -Name "DisplayVersion" -Value $displayVersion -Type String
+    Set-ItemProperty -Path $ArpRegPath -Name "Publisher" -Value "Kamil Popowicz" -Type String
+    Set-ItemProperty -Path $ArpRegPath -Name "InstallLocation" -Value $InstallDir -Type String
+    Set-ItemProperty -Path $ArpRegPath -Name "DisplayIcon" -Value "$ExePath,0" -Type String
+    Set-ItemProperty -Path $ArpRegPath -Name "URLInfoAbout" -Value "https://github.com/$Repo" -Type String
+    Set-ItemProperty -Path $ArpRegPath -Name "UninstallString" -Value $uninstallCmd -Type String
+    Set-ItemProperty -Path $ArpRegPath -Name "NoModify" -Value 1 -Type DWord
+    Set-ItemProperty -Path $ArpRegPath -Name "NoRepair" -Value 1 -Type DWord
+    Set-ItemProperty -Path $ArpRegPath -Name "EstimatedSize" -Value $sizeKb -Type DWord
+
     # Create per-user Start Menu shortcut.
     $startMenuDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
     $shortcutPath = Join-Path $startMenuDir "PasswordMonitor.lnk"
@@ -92,6 +135,7 @@ try {
     $shortcut.Save()
 
     Write-Host "Installed PasswordMonitor $($release.tag_name) to $InstallDir" -ForegroundColor Green
+    Write-Host "Registered in Windows Installed Apps (per-user, no admin required)." -ForegroundColor Green
     Write-Host "Launching PasswordMonitor..." -ForegroundColor Cyan
     Start-Process -FilePath $ExePath -WorkingDirectory $InstallDir
 } finally {

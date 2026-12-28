@@ -337,17 +337,12 @@ public partial class App : Application
 
     private void DeleteAllLocalData()
     {
-        _cleanupService?.DeleteAllLocalAppData(disableStartup: true);
-        _settings = AppSettings.Defaults;
-        _notificationState = new NotificationPersistedState();
-        _mainWindow?.SetAdvancedMode(false);
-        _aboutWindow?.SetAdvancedMode(false);
-        if (_trayController is not null)
-        {
-            _trayController.AdvancedModeEnabled = false;
-        }
+        _logger?.Log(LogSeverity.Info, "Maintenance", "Full per-user uninstall requested from Settings.");
+        _logger?.Dispose();
+        _logger = null;
 
-        _logger?.Log(LogSeverity.Info, "Maintenance", "Local application data cleared by user.");
+        _cleanupService?.DeleteAppAndData(Environment.ProcessPath);
+        QuitApplication();
     }
 
     private async Task RefreshPasswordStatusAsync(NotificationCheckReason reason)
