@@ -20,9 +20,12 @@ public enum AppWindowKind
 
 public sealed class WindowCoordinator
 {
+    private const double FlyoutToggleDebounceMs = 250.0;
+
     private readonly Dictionary<AppWindowKind, Window> _openWindows = new();
     private readonly ThemeService _themeService;
     private bool _isQuitting;
+    private DateTimeOffset _lastMainFlyoutHideUtc = DateTimeOffset.MinValue;
 
     public WindowCoordinator(ThemeService themeService)
     {
@@ -31,10 +34,40 @@ public sealed class WindowCoordinator
 
     public IEnumerable<Window> OpenWindows => _openWindows.Values;
 
+    /// <summary>
+    /// Toggles the tray-anchored MainStatus flyout on tray left-click, debouncing the
+    /// immediate Deactivated->Hide event that Windows fires just before WM_LBUTTONUP.
+    /// </summary>
+    public Window? ToggleMainFlyout(Func<Window> factory)
+    {
+        if (_openWindows.TryGetValue(AppWindowKind.MainStatus, out Window? existing)
+            && existing.AppWindow is AppWindow existingAppWindow)
+        {
+            if (existingAppWindow.IsVisible)
+            {
+                existingAppWindow.Hide();
+                _lastMainFlyoutHideUtc = DateTimeOffset.UtcNow;
+                return existing;
+            }
+
+            if ((DateTimeOffset.UtcNow - _lastMainFlyoutHideUtc).TotalMilliseconds < FlyoutToggleDebounceMs)
+            {
+                return existing;
+            }
+        }
+
+        return ShowOrActivate(AppWindowKind.MainStatus, factory);
+    }
+
     public Window ShowOrActivate(AppWindowKind kind, Func<Window> factory)
     {
         if (_openWindows.TryGetValue(kind, out Window? existing))
         {
+            if (kind == AppWindowKind.MainStatus)
+            {
+                ConfigureWindowGeometry(kind, existing);
+            }
+
             existing.AppWindow?.Show();
             BringToForeground(existing);
             _themeService.ApplyNativeTitleBar(existing);
@@ -52,6 +85,18 @@ public sealed class WindowCoordinator
                 {
                     args.Cancel = true;
                     mainAppWindow.Hide();
+                    _lastMainFlyoutHideUtc = DateTimeOffset.UtcNow;
+                }
+            };
+
+            created.Activated += (_, args) =>
+            {
+                if (args.WindowActivationState == WindowActivationState.Deactivated
+                    && !_isQuitting
+                    && mainAppWindow.IsVisible)
+                {
+                    mainAppWindow.Hide();
+                    _lastMainFlyoutHideUtc = DateTimeOffset.UtcNow;
                 }
             };
         }
@@ -97,9 +142,12 @@ public sealed class WindowCoordinator
             return;
         }
 
+        ApplyAppIcon(appWindow);
+
+        bool isTrayFlyout = kind == AppWindowKind.MainStatus;
         (int dipWidth, int dipHeight, bool isResizable, bool isMaximizable, bool isAlwaysOnTop) = kind switch
         {
-            AppWindowKind.MainStatus => (390, 520, false, false, false),
+            AppWindowKind.MainStatus => (380, 485, false, false, true),
             AppWindowKind.Settings => (720, 580, true, false, false),
             AppWindowKind.PasswordChange => (500, 580, false, false, false),
             AppWindowKind.ExpirationAlert => (500, 520, false, false, true),
@@ -108,6 +156,8 @@ public sealed class WindowCoordinator
             AppWindowKind.Logs => (860, 560, true, true, false),
             _ => (600, 480, true, true, false)
         };
+
+        appWindow.IsShownInSwitchers = !isTrayFlyout;
 
         nint hwnd = WindowNative.GetWindowHandle(window);
         uint dpi = hwnd != nint.Zero ? GetDpiForWindow(hwnd) : 96u;
@@ -123,8 +173,20 @@ public sealed class WindowCoordinator
             physWidth = Math.Min(physWidth, Math.Max(320, workArea.Width - 40));
             physHeight = Math.Min(physHeight, Math.Max(260, workArea.Height - 40));
 
-            int x = workArea.X + (workArea.Width - physWidth) / 2;
-            int y = workArea.Y + (workArea.Height - physHeight) / 2;
+            int x;
+            int y;
+            if (isTrayFlyout)
+            {
+                int margin = (int)Math.Round(12 * scale);
+                x = workArea.X + workArea.Width - physWidth - margin;
+                y = workArea.Y + workArea.Height - physHeight - margin;
+            }
+            else
+            {
+                x = workArea.X + (workArea.Width - physWidth) / 2;
+                y = workArea.Y + (workArea.Height - physHeight) / 2;
+            }
+
             appWindow.MoveAndResize(new RectInt32(x, y, physWidth, physHeight));
         }
         else
@@ -134,9 +196,24 @@ public sealed class WindowCoordinator
 
         if (appWindow.Presenter is OverlappedPresenter presenter)
         {
+            if (isTrayFlyout)
+            {
+                presenter.SetBorderAndTitleBar(hasBorder: true, hasTitleBar: false);
+                presenter.IsMinimizable = false;
+            }
+
             presenter.IsResizable = isResizable;
             presenter.IsMaximizable = isMaximizable;
             presenter.IsAlwaysOnTop = isAlwaysOnTop;
+        }
+    }
+
+    private static void ApplyAppIcon(AppWindow appWindow)
+    {
+        string iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
+        if (File.Exists(iconPath))
+        {
+            appWindow.SetIcon(iconPath);
         }
     }
 

@@ -190,6 +190,17 @@ public sealed partial class MainStatusWindow : Window
                 OpenContextualHelp();
             };
             root.KeyboardAccelerators.Add(openHelpShortcut);
+
+            var escapeShortcut = new KeyboardAccelerator
+            {
+                Key = VirtualKey.Escape
+            };
+            escapeShortcut.Invoked += (_, args) =>
+            {
+                args.Handled = true;
+                AppWindow?.Hide();
+            };
+            root.KeyboardAccelerators.Add(escapeShortcut);
         }
     }
 

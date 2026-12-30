@@ -98,11 +98,17 @@ public partial class App : Application
             "Settings",
             $"Settings loaded at launch: threshold={_settings.WarningThresholdDays}d, workdayShift={_settings.WorkdayShiftEnabled}, holidayRegion={_settings.WorkdayHolidayRegion}, workdayBuffer={_settings.WorkdayExtraBuffer}, notify={_settings.NotificationTime}, quiet={_settings.QuietHoursStart}-{_settings.QuietHoursEnd}, autoUpdate={_settings.AutomaticUpdateChecks}, advancedMode={_settings.AdvancedModeEnabled}.");
 
-        OpenMainStatusWindow();
+        bool launchedInBackground = Environment.GetCommandLineArgs()
+            .Any(a => string.Equals(a, "--background", StringComparison.OrdinalIgnoreCase));
+        if (!launchedInBackground)
+        {
+            OpenMainStatusWindow();
+        }
 
         _trayController = new TrayIconController(
             _localization,
             new TrayMenuCallbacks(
+                ToggleMainWindow: ToggleMainStatusWindow,
                 OpenMainWindow: OpenMainStatusWindow,
                 CheckNow: () => _ = RefreshPasswordStatusAsync(NotificationCheckReason.CheckNow),
                 OpenPasswordChange: OpenPasswordChangeWindow,
@@ -123,6 +129,24 @@ public partial class App : Application
         _ = RefreshPasswordStatusAsync(NotificationCheckReason.Automatic);
     }
 
+    private void ToggleMainStatusWindow()
+    {
+        if (_windowCoordinator is null || _localization is null)
+        {
+            return;
+        }
+
+        Window? win = _windowCoordinator.ToggleMainFlyout(CreateMainStatusWindow);
+        if (win is MainStatusWindow main)
+        {
+            main.SetAdvancedMode(_settings.AdvancedModeEnabled);
+            if (_currentState is not null)
+            {
+                main.RenderState(_currentState);
+            }
+        }
+    }
+
     private void OpenMainStatusWindow()
     {
         if (_windowCoordinator is null || _localization is null)
@@ -132,19 +156,7 @@ public partial class App : Application
 
         Window win = _windowCoordinator.ShowOrActivate(
             AppWindowKind.MainStatus,
-            () =>
-            {
-                _mainWindow = new MainStatusWindow(
-                    _localization,
-                    () => RefreshPasswordStatusAsync(NotificationCheckReason.CheckNow),
-                    OpenPasswordChangeWindow,
-                    OpenSettingsWindow,
-                    OpenLogsWindow,
-                    dest => _helpRouter?.Open(dest),
-                    OpenAboutWindow,
-                    QuitApplication);
-                return _mainWindow;
-            });
+            CreateMainStatusWindow);
 
         if (win is MainStatusWindow main)
         {
@@ -154,6 +166,20 @@ public partial class App : Application
                 main.RenderState(_currentState);
             }
         }
+    }
+
+    private MainStatusWindow CreateMainStatusWindow()
+    {
+        _mainWindow = new MainStatusWindow(
+            _localization!,
+            () => RefreshPasswordStatusAsync(NotificationCheckReason.CheckNow),
+            OpenPasswordChangeWindow,
+            OpenSettingsWindow,
+            OpenLogsWindow,
+            dest => _helpRouter?.Open(dest),
+            OpenAboutWindow,
+            QuitApplication);
+        return _mainWindow;
     }
 
     private void OpenSettingsWindow()
@@ -337,17 +363,12 @@ public partial class App : Application
 
     private void DeleteAllLocalData()
     {
-        _cleanupService?.DeleteAllLocalAppData(disableStartup: true);
-        _settings = AppSettings.Defaults;
-        _notificationState = new NotificationPersistedState();
-        _mainWindow?.SetAdvancedMode(false);
-        _aboutWindow?.SetAdvancedMode(false);
-        if (_trayController is not null)
-        {
-            _trayController.AdvancedModeEnabled = false;
-        }
+        _logger?.Log(LogSeverity.Info, "Maintenance", "Full per-user uninstall requested from Settings.");
+        _logger?.Dispose();
+        _logger = null;
 
-        _logger?.Log(LogSeverity.Info, "Maintenance", "Local application data cleared by user.");
+        _cleanupService?.DeleteAppAndData(Environment.ProcessPath);
+        QuitApplication();
     }
 
     private async Task RefreshPasswordStatusAsync(NotificationCheckReason reason)

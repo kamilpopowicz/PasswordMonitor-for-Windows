@@ -224,7 +224,7 @@
   <data name="FaqPwdChangeFailedSummary" xml:space="preserve"><value>The domain password change did not complete cleanly.</value></data>
   <data name="FaqPwdChangeFailedCause" xml:space="preserve"><value>A transient VPN drop, domain controller timeout, or RPC/NetAPI interruption occurred mid-request.</value></data>
   <data name="FaqPwdChangeFailedStep1" xml:space="preserve"><value>Check that your VPN or office network connection is stable.</value></data>
-  <data name="FaqPwdChangeFailedStep2" xml:space="preserve"><value>Open Logs to check the exact PM-PWD diagnostic code without exposing passwords.</value></data>
+  <data name="FaqPwdChangeFailedStep2" xml:space="preserve"><value>Open Logs (press Ctrl+L, or enable Advanced mode in Settings -&gt; General) to check the exact PM-PWD diagnostic code without exposing passwords.</value></data>
   <data name="FaqPwdChangeFailedStep3" xml:space="preserve"><value>Retry once, or use Windows Ctrl+Alt+Del -&gt; Change a password as a fallback.</value></data>
   <data name="FaqPwdChangeFailedKeywords" xml:space="preserve"><value>PM-PWD-010 failed timeout cancelled netapi fallback</value></data>
 
@@ -241,7 +241,7 @@
   <data name="FaqNotifPermissionCause" xml:space="preserve"><value>Windows suppresses notifications when app notifications are disabled or Focus Assist is active.</value></data>
   <data name="FaqNotifPermissionStep1" xml:space="preserve"><value>Open Windows Notifications settings and ensure notifications are enabled for PasswordMonitor.</value></data>
   <data name="FaqNotifPermissionStep2" xml:space="preserve"><value>Check that Do Not Disturb / Focus Assist is not silencing reminders during work hours.</value></data>
-  <data name="FaqNotifPermissionStep3" xml:space="preserve"><value>Use Settings -&gt; Notifications -&gt; Test notification to verify alerts appear.</value></data>
+  <data name="FaqNotifPermissionStep3" xml:space="preserve"><value>Enable Advanced mode in Settings -&gt; General, then use Settings -&gt; Notifications -&gt; Test notification to verify alerts appear.</value></data>
   <data name="FaqNotifPermissionKeywords" xml:space="preserve"><value>notifications toast focus assist do not disturb banner missing</value></data>
 
   <data name="FaqStartupDisabledTitle" xml:space="preserve"><value>App does not start automatically after signing in to Windows</value></data>
@@ -255,7 +255,7 @@
   <data name="FaqNotifScheduleTitle" xml:space="preserve"><value>Why did a reminder not fire right now?</value></data>
   <data name="FaqNotifScheduleSummary" xml:space="preserve"><value>Automatic reminders respect warning thresholds, Quiet Hours, 3-hour snooze, and once-per-day limits.</value></data>
   <data name="FaqNotifScheduleCause" xml:space="preserve"><value>PasswordMonitor avoids nagging while you are outside the warning window, inside Quiet Hours, snoozed, or already alerted today.</value></data>
-  <data name="FaqNotifScheduleStep1" xml:space="preserve"><value>Check your Warning threshold, Daily notification time, and Quiet Hours in Settings -&gt; Notifications.</value></data>
+  <data name="FaqNotifScheduleStep1" xml:space="preserve"><value>Check your Warning threshold and Daily notification time in Settings -&gt; Notifications (enable Advanced mode in Settings -&gt; General to configure Quiet Hours or run Test notification).</value></data>
   <data name="FaqNotifScheduleStep2" xml:space="preserve"><value>Use Check now to inspect your current status immediately (manual checks bypass snooze and Quiet Hours).</value></data>
   <data name="FaqNotifScheduleStep3" xml:space="preserve"><value>Note that your configured daily scheduled notification time always overrides an active snooze.</value></data>
   <data name="FaqNotifScheduleKeywords" xml:space="preserve"><value>quiet hours snooze schedule threshold suppressed daily alert</value></data>
@@ -265,7 +265,7 @@
   <data name="FaqUpdateNetworkCause" xml:space="preserve"><value>Offline mode, corporate firewall restrictions, or TLS-inspecting proxies can interrupt HTTPS requests to GitHub.</value></data>
   <data name="FaqUpdateNetworkStep1" xml:space="preserve"><value>Verify internet access to github.com and api.github.com over HTTPS.</value></data>
   <data name="FaqUpdateNetworkStep2" xml:space="preserve"><value>Background checks automatically retry after a 1-hour failure cooldown (and at most once every 24 hours after success).</value></data>
-  <data name="FaqUpdateNetworkStep3" xml:space="preserve"><value>Open Logs to inspect the PM-UPD-001 diagnostic details.</value></data>
+  <data name="FaqUpdateNetworkStep3" xml:space="preserve"><value>Open Logs (press Ctrl+L, or enable Advanced mode in Settings -&gt; General) to inspect the PM-UPD-001 diagnostic details.</value></data>
   <data name="FaqUpdateNetworkKeywords" xml:space="preserve"><value>PM-UPD-001 update network proxy firewall github tls 24h cooldown</value></data>
 
   <data name="FaqUpdateVerificationTitle" xml:space="preserve"><value>Update rejected by signature or hash verification (PM-UPD-002 / PM-UPD-003 / PM-UPD-004)</value></data>
@@ -273,7 +273,7 @@
   <data name="FaqUpdateVerificationCause" xml:space="preserve"><value>Every release must pass Ed25519 manifest signature, SHA-256 hash, publisher identity, and anti-downgrade checks.</value></data>
   <data name="FaqUpdateVerificationStep1" xml:space="preserve"><value>Do not bypass verification or install untrusted binaries manually.</value></data>
   <data name="FaqUpdateVerificationStep2" xml:space="preserve"><value>Wait a few minutes and retry in case a corrupted proxy cache served a partial download.</value></data>
-  <data name="FaqUpdateVerificationStep3" xml:space="preserve"><value>Check Logs and report persistent verification failures via the official GitHub repository.</value></data>
+  <data name="FaqUpdateVerificationStep3" xml:space="preserve"><value>Check Logs (press Ctrl+L, or enable Advanced mode in Settings -&gt; General) and report persistent verification failures via the official GitHub repository.</value></data>
   <data name="FaqUpdateVerificationKeywords" xml:space="preserve"><value>PM-UPD-002 PM-UPD-003 PM-UPD-004 signature ed25519 sha256 downgrade manifest</value></data>
 
   <data name="FaqUpdateInstallTitle" xml:space="preserve"><value>Update installation failed (PM-UPD-005)</value></data>
@@ -281,21 +281,21 @@
   <data name="FaqUpdateInstallCause" xml:space="preserve"><value>Locked files, insufficient Windows version, or interrupted package deployment can block installation.</value></data>
   <data name="FaqUpdateInstallStep1" xml:space="preserve"><value>Close any open PasswordMonitor dialogs and retry the update from About.</value></data>
   <data name="FaqUpdateInstallStep2" xml:space="preserve"><value>Confirm your Windows build meets the minimum supported version.</value></data>
-  <data name="FaqUpdateInstallStep3" xml:space="preserve"><value>Inspect Logs for PM-UPD-005 details or reinstall from the official GitHub Releases page.</value></data>
+  <data name="FaqUpdateInstallStep3" xml:space="preserve"><value>Inspect Logs (press Ctrl+L, or enable Advanced mode in Settings -&gt; General) for PM-UPD-005 details or reinstall from the official GitHub Releases page.</value></data>
   <data name="FaqUpdateInstallKeywords" xml:space="preserve"><value>PM-UPD-005 install msix package failed version</value></data>
 
   <data name="FaqWorkdayHolidaysTitle" xml:space="preserve"><value>How does weekend and public holiday shift work?</value></data>
   <data name="FaqWorkdayHolidaysSummary" xml:space="preserve"><value>When your first reminder day falls on a weekend or public holiday, PasswordMonitor alerts you earlier on a working day.</value></data>
   <data name="FaqWorkdayHolidaysCause" xml:space="preserve"><value>All holiday rules (PL, US, GB, DE, CZ, SK, HU, and Weekends only) are calculated 100% offline with zero network calls.</value></data>
   <data name="FaqWorkdayHolidaysStep1" xml:space="preserve"><value>Open Settings -&gt; Notifications and keep Account for weekends and holidays enabled.</value></data>
-  <data name="FaqWorkdayHolidaysStep2" xml:space="preserve"><value>Expand Custom holiday and buffer settings to pick a specific country calendar or Weekends only.</value></data>
+  <data name="FaqWorkdayHolidaysStep2" xml:space="preserve"><value>Enable Advanced mode in Settings -&gt; General, then expand Custom holiday and buffer settings to pick a specific country calendar or Weekends only.</value></data>
   <data name="FaqWorkdayHolidaysStep3" xml:space="preserve"><value>Adjust the extra workday buffer (0–5 working days, default 1) to control how early reminders shift.</value></data>
   <data name="FaqWorkdayHolidaysKeywords" xml:space="preserve"><value>holiday weekend workday buffer shift christmas easter calendar offline</value></data>
 
   <data name="FaqExportLogsTitle" xml:space="preserve"><value>How to collect and share diagnostic logs safely</value></data>
   <data name="FaqExportLogsSummary" xml:space="preserve"><value>Export privacy-sanitized local logs for IT support without exposing passwords or corporate identifiers.</value></data>
   <data name="FaqExportLogsCause" xml:space="preserve"><value>Logs are stored per-user with owner-only ACLs; emails, usernames, LDAP paths, and secrets are automatically masked or omitted.</value></data>
-  <data name="FaqExportLogsStep1" xml:space="preserve"><value>Open Logs (Ctrl+L) from the main window or system tray.</value></data>
+  <data name="FaqExportLogsStep1" xml:space="preserve"><value>Press Ctrl+L anytime to open Logs, or enable Advanced mode in Settings -&gt; General to show the Logs button in the main window and system tray.</value></data>
   <data name="FaqExportLogsStep2" xml:space="preserve"><value>Click Export to save a sanitized copy, or Show in Explorer to locate the log file.</value></data>
   <data name="FaqExportLogsStep3" xml:space="preserve"><value>Review the exported file before attaching it to an IT ticket or GitHub issue.</value></data>
   <data name="FaqExportLogsKeywords" xml:space="preserve"><value>logs export explorer privacy pii support diagnostic ctrl+l</value></data>
@@ -323,4 +323,9 @@
   <data name="ToastTestBody" xml:space="preserve"><value>Windows notifications are working. Click to open PasswordMonitor.</value></data>
   <data name="ToastExpiryTitle" xml:space="preserve"><value>Domain password expiring soon</value></data>
   <data name="ToastExpiryBodyFormat" xml:space="preserve"><value>Time remaining: {0}. Click to open PasswordMonitor and change your password.</value></data>
+
+  <data name="SettingsDeleteApp" xml:space="preserve"><value>Delete app</value></data>
+  <data name="SettingsDeleteAppConfirmTitle" xml:space="preserve"><value>Delete app and local data?</value></data>
+  <data name="SettingsDeleteAppConfirmBody" xml:space="preserve"><value>This removes PasswordMonitor settings, logs, startup registration, Start Menu shortcut, Add/Remove Programs entry, and the installed app folder (Windows Credential Manager is never touched). The app will close immediately.</value></data>
+  <data name="ActionCancel" xml:space="preserve"><value>Cancel</value></data>
 </root>

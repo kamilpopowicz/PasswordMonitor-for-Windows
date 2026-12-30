@@ -4,6 +4,7 @@ using PasswordMonitor.Windows.App.Services;
 namespace PasswordMonitor.Windows.App.Shell;
 
 public sealed record TrayMenuCallbacks(
+    Action ToggleMainWindow,
     Action OpenMainWindow,
     Action CheckNow,
     Action OpenPasswordChange,
@@ -36,6 +37,9 @@ public sealed class TrayIconController : IDisposable
 
     private const uint NiifInfo = 0x00000001;
     private const uint NiifWarning = 0x00000002;
+    private const uint ImageIcon = 1;
+    private const uint LrLoadFromFile = 0x0010;
+    private const uint LrDefaultSize = 0x0040;
 
     private const uint MfString = 0x00000000;
     private const uint MfSeparator = 0x00000800;
@@ -56,6 +60,7 @@ public sealed class TrayIconController : IDisposable
     private readonly WndProcDelegate _wndProc;
     private readonly string _className;
     private nint _messageWindowHandle;
+    private nint _customIconHandle;
     private bool _iconAdded;
     private bool _disposed;
 
@@ -155,6 +160,33 @@ public sealed class TrayIconController : IDisposable
             _ = DestroyWindow(_messageWindowHandle);
             _messageWindowHandle = nint.Zero;
         }
+
+        if (_customIconHandle != nint.Zero)
+        {
+            _ = DestroyIcon(_customIconHandle);
+            _customIconHandle = nint.Zero;
+        }
+    }
+
+    private nint ResolveTrayIconHandle()
+    {
+        if (_customIconHandle != nint.Zero)
+        {
+            return _customIconHandle;
+        }
+
+        string iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
+        if (File.Exists(iconPath))
+        {
+            nint loaded = LoadImageW(nint.Zero, iconPath, ImageIcon, 0, 0, LrLoadFromFile | LrDefaultSize);
+            if (loaded != nint.Zero)
+            {
+                _customIconHandle = loaded;
+                return _customIconHandle;
+            }
+        }
+
+        return LoadIconW(nint.Zero, new nint(32512));
     }
 
     private NotifyIconData CreateIconData(string tooltip)
@@ -167,7 +199,7 @@ public sealed class TrayIconController : IDisposable
             uID = 1,
             uFlags = NifMessage | NifIcon | NifTip,
             uCallbackMessage = WmTrayCallback,
-            hIcon = LoadIconW(nint.Zero, new nint(32512)),
+            hIcon = ResolveTrayIconHandle(),
             szTip = truncated,
             szInfo = string.Empty,
             szInfoTitle = string.Empty
@@ -179,7 +211,13 @@ public sealed class TrayIconController : IDisposable
         if (msg == WmTrayCallback)
         {
             uint mouseEvent = (uint)(lParam.ToInt64() & 0xFFFF);
-            if (mouseEvent == WmLButtonUp || mouseEvent == NinBalloonUserClick)
+            if (mouseEvent == WmLButtonUp)
+            {
+                _callbacks.ToggleMainWindow();
+                return nint.Zero;
+            }
+
+            if (mouseEvent == NinBalloonUserClick)
             {
                 _callbacks.OpenMainWindow();
                 return nint.Zero;
@@ -323,6 +361,14 @@ public sealed class TrayIconController : IDisposable
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern nint LoadIconW(nint hInstance, nint lpIconName);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern nint LoadImageW(nint hInst, string lpszName, uint uType, int cxDesired, int cyDesired, uint fuLoad);
+
+    [DllImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern bool DestroyIcon(nint hIcon);
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

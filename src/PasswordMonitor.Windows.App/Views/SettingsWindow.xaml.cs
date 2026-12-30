@@ -21,6 +21,7 @@ public sealed partial class SettingsWindow : Window
     private readonly string _domainSummary;
     private AppSettings _workingSettings;
     private int _selectedTabIndex;
+    private bool _isDeleteDialogOpen;
 
     public SettingsWindow(
         AppSettings initialSettings,
@@ -114,7 +115,7 @@ public sealed partial class SettingsWindow : Window
         UpdateCooldownNoticeText.Text = _localization.GetString("SettingsUpdateCooldownNotice");
         CheckUpdatesButton.Content = _localization.GetString("SettingsCheckForUpdates");
         ResetDefaultsButton.Content = _localization.GetString("SettingsResetDefaults");
-        DeleteLocalDataButton.Content = _localization.GetString("SettingsDeleteLocalData");
+        DeleteLocalDataButton.Content = _localization.GetString("SettingsDeleteApp");
         HelpPanelTitle.Text = _localization.GetString("SettingsHelpHeading");
         HelpPanelDescription.Text = _localization.GetString("SettingsHelpDescription");
         OpenHelpCenterButton.Content = _localization.GetString("SettingsHelpOpenCenter");
@@ -194,8 +195,15 @@ public sealed partial class SettingsWindow : Window
         AutoUpdateChecksCheckBox.IsChecked = settings.AutomaticUpdateChecks;
     }
 
+    private bool IsTabVisible(int index) => index is not (2 or 3) || AdvancedModeToggle.IsOn;
+
     private void SelectTab(int index)
     {
+        if (!IsTabVisible(index))
+        {
+            index = 0;
+        }
+
         _selectedTabIndex = index;
         GeneralPanel.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;
         NotificationsPanel.Visibility = index == 1 ? Visibility.Visible : Visibility.Collapsed;
@@ -235,7 +243,7 @@ public sealed partial class SettingsWindow : Window
             acc.Invoked += (_, args) =>
             {
                 args.Handled = true;
-                if (!AdvancedModeToggle.IsOn && (tabIndex == 2 || tabIndex == 3))
+                if (!IsTabVisible(tabIndex))
                 {
                     return;
                 }
@@ -285,12 +293,12 @@ public sealed partial class SettingsWindow : Window
     private void ApplyAdvancedModeVisibility()
     {
         bool adv = AdvancedModeToggle.IsOn;
-        DirectoryTabButton.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
-        AdvancedTabButton.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
+        DirectoryTabButton.Visibility = IsTabVisible(2) ? Visibility.Visible : Visibility.Collapsed;
+        AdvancedTabButton.Visibility = IsTabVisible(3) ? Visibility.Visible : Visibility.Collapsed;
         AdvancedNotificationsSection.Visibility = adv ? Visibility.Visible : Visibility.Collapsed;
         WorkdayOptionsExpander.Visibility = (adv && WorkdayShiftToggle.IsOn) ? Visibility.Visible : Visibility.Collapsed;
 
-        if (!adv && (_selectedTabIndex == 2 || _selectedTabIndex == 3))
+        if (!IsTabVisible(_selectedTabIndex))
         {
             SelectTab(0);
         }
@@ -305,7 +313,37 @@ public sealed partial class SettingsWindow : Window
         BindSettings(_workingSettings);
     }
 
-    private void OnDeleteLocalDataClicked(object sender, RoutedEventArgs e) => _onDeleteLocalData();
+    private async void OnDeleteLocalDataClicked(object sender, RoutedEventArgs e)
+    {
+        if (_isDeleteDialogOpen || Content is not FrameworkElement root || root.XamlRoot is null)
+        {
+            return;
+        }
+
+        _isDeleteDialogOpen = true;
+        try
+        {
+            var dialog = new ContentDialog
+            {
+                Title = _localization.GetString("SettingsDeleteAppConfirmTitle"),
+                Content = _localization.GetString("SettingsDeleteAppConfirmBody"),
+                PrimaryButtonText = _localization.GetString("SettingsDeleteApp"),
+                CloseButtonText = _localization.GetString("ActionCancel"),
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = root.XamlRoot
+            };
+
+            ContentDialogResult result = await dialog.ShowAsync();
+            if (result == ContentDialogResult.Primary)
+            {
+                _onDeleteLocalData();
+            }
+        }
+        finally
+        {
+            _isDeleteDialogOpen = false;
+        }
+    }
 
     private void OnSaveClicked(object sender, RoutedEventArgs e)
     {
