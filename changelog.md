@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.3-rc.1](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/compare/v0.9.2-rc.1...v0.9.3-rc.1) (2026-12-30)
+
+
+### Added
+
+* **updater:** wire Ed25519-verified background update checks and one-click self-update ([95543d0](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/commit/95543d0eee597d196dab7ba4b5d1343668fe9ee9))
+* **updater:** wire Ed25519-verified background update checks and one-click self-update install ([90b21a9](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/commit/90b21a9c338ce431f6577ce6bec6026bb5d3f40f))
+
 ## [0.9.2-rc.1](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/compare/v0.9.1-rc.1...v0.9.2-rc.1) (2026-12-30)
 
 
