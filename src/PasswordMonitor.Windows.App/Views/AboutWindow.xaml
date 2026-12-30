@@ -32,6 +32,12 @@
       <StackPanel Spacing="{StaticResource PMTightSpacing}">
         <StackPanel Orientation="Horizontal" Spacing="{StaticResource PMCardSpacing}">
           <Button
+            x:Name="InstallUpdateButton"
+            Visibility="Collapsed"
+            Background="{ThemeResource PMSuccessBrush}"
+            Foreground="{ThemeResource PMTextOnAccentBrush}"
+            Click="OnInstallUpdateClicked" />
+          <Button
             x:Name="CheckForUpdatesButton"
             Background="{ThemeResource PMAccentBrush}"
             Foreground="{ThemeResource PMTextOnAccentBrush}"

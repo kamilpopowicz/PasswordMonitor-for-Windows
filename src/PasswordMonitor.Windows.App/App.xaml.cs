@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Security;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -13,6 +14,7 @@ using PasswordMonitor.Windows.Core.Notifications;
 using PasswordMonitor.Windows.Core.PasswordChange;
 using PasswordMonitor.Windows.Core.Settings;
 using PasswordMonitor.Windows.Core.State;
+using PasswordMonitor.Windows.Core.Updates;
 using PasswordMonitor.Windows.Platform.Diagnostics;
 using PasswordMonitor.Windows.Platform.Directory;
 using PasswordMonitor.Windows.Platform.Maintenance;
@@ -21,6 +23,7 @@ using PasswordMonitor.Windows.Platform.Power;
 using PasswordMonitor.Windows.Platform.Settings;
 using PasswordMonitor.Windows.Platform.Startup;
 using PasswordMonitor.Windows.Platform.Storage;
+using PasswordMonitor.Windows.Platform.Updates;
 
 namespace PasswordMonitor.Windows.App;
 
@@ -31,6 +34,8 @@ public partial class App : Application
     private PerUserSettingsStore? _settingsStore;
     private PerUserStartupRegistration? _startupRegistration;
     private LocalDataCleanupService? _cleanupService;
+    private GitHubReleaseUpdateClient? _updateClient;
+    private WindowsSelfUpdateInstaller? _updateInstaller;
     private SessionAndPowerMonitor? _powerMonitor;
     private DirectoryReadCoordinator? _directoryCoordinator;
     private IPasswordChangeService? _passwordChangeService;
@@ -46,6 +51,12 @@ public partial class App : Application
 
     private AppSettings _settings = AppSettings.Defaults;
     private NotificationPersistedState _notificationState = new();
+    private UpdatePersistedState _updateState = new();
+    private UpdateCheckOutcome? _latestUpdateOutcome;
+    private UpdateBannerState _lastUpdateBanner = UpdateBannerState.UpToDate;
+    private string? _lastUpdateVersion;
+    private string? _lastUpdateErrorCode;
+    private string? _lastUpdateReleaseNotesUrl;
     private AppSemanticState? _currentState;
     private CoordinatedStatusResult? _lastStatusResult;
     private DateTimeOffset? _lastPasswordSetUtc;
@@ -80,6 +91,9 @@ public partial class App : Application
 
         _startupRegistration = new PerUserStartupRegistration();
         _cleanupService = new LocalDataCleanupService(startupRegistration: _startupRegistration);
+        _updateClient = new GitHubReleaseUpdateClient();
+        _updateInstaller = new WindowsSelfUpdateInstaller();
+        _updateState = _updateInstaller.LoadState();
         var cache = new PerUserFilePasswordStatusCache(logger: _logger);
         var adProvider = new WindowsActiveDirectoryProvider(sanitizer: sanitizer);
         _directoryCoordinator = new DirectoryReadCoordinator(adProvider, cache, _logger);
@@ -127,6 +141,7 @@ public partial class App : Application
         _powerMonitor.Start();
 
         _ = RefreshPasswordStatusAsync(NotificationCheckReason.Automatic);
+        _ = RunAutomaticUpdateCheckIfDueAsync();
     }
 
     private void ToggleMainStatusWindow()
@@ -251,11 +266,8 @@ public partial class App : Application
             {
                 _aboutWindow = new AboutWindow(
                     _localization,
-                    () =>
-                    {
-                        _aboutWindow?.RenderUpdateState(UpdateBannerState.UpToDate, null, null);
-                        return Task.CompletedTask;
-                    },
+                    () => CheckForUpdatesAsync(manual: true),
+                    InstallVerifiedUpdateAsync,
                     OpenLogsWindow,
                     dest => _helpRouter?.Open(dest));
                 _aboutWindow.Closed += (_, _) => _aboutWindow = null;
@@ -265,6 +277,7 @@ public partial class App : Application
         if (win is AboutWindow about)
         {
             about.SetAdvancedMode(_settings.AdvancedModeEnabled);
+            about.RenderUpdateState(_lastUpdateBanner, _lastUpdateVersion, _lastUpdateErrorCode, _lastUpdateReleaseNotesUrl);
         }
     }
 
@@ -501,6 +514,140 @@ public partial class App : Application
         }
     }
 
+    private async Task RunAutomaticUpdateCheckIfDueAsync()
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(3)).ConfigureAwait(true);
+            DateTimeOffset nowUtc = DateTimeOffset.UtcNow;
+            if (!UpdateMonitorPolicy.ShouldRunAutomaticCheck(_settings.AutomaticUpdateChecks, _updateState, nowUtc))
+            {
+                return;
+            }
+
+            await CheckForUpdatesAsync(manual: false).ConfigureAwait(true);
+        }
+        catch (Exception ex)
+        {
+            _logger?.Log(LogSeverity.Warning, "Updates", $"Automatic update check skipped ({ex.GetType().Name}).");
+        }
+    }
+
+    private async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (_updateClient is null || _updateInstaller is null || _localization is null)
+        {
+            return;
+        }
+
+        DateTimeOffset nowUtc = DateTimeOffset.UtcNow;
+        _updateState = _updateState with { InFlightClaimedAtUtc = nowUtc };
+        _updateInstaller.SaveState(_updateState);
+
+        string installedVersion = GetInstalledVersion();
+        ManifestVerificationContext context = UpdateSigningKeys.CreateVerificationContext(installedVersion);
+
+        UpdateCheckOutcome outcome = await _updateClient
+            .CheckLatestReleaseAsync(UpdateSigningKeys.DefaultRepositorySlug, context)
+            .ConfigureAwait(true);
+
+        _latestUpdateOutcome = outcome;
+        if (!outcome.Succeeded)
+        {
+            _lastUpdateBanner = UpdateBannerState.BackgroundError;
+            _lastUpdateVersion = null;
+            _lastUpdateErrorCode = outcome.DiagnosticCode ?? DiagnosticCode.UpdateCheckFailed;
+            _updateState = _updateState with
+            {
+                InFlightClaimedAtUtc = null,
+                LastBackgroundErrorAtUtc = nowUtc,
+                LastBackgroundErrorCode = _lastUpdateErrorCode
+            };
+            _updateInstaller.SaveState(_updateState);
+            _logger?.Log(LogSeverity.Warning, "Updates", $"Update check failed ({_lastUpdateErrorCode}).");
+        }
+        else if (outcome.UpdateAvailable && outcome.VerifiedEnvelope is not null)
+        {
+            string version = outcome.VerifiedEnvelope.Manifest.Version;
+            UpdateUrgency urgency = outcome.Urgency ?? UpdateUrgency.Normal;
+            _lastUpdateBanner = urgency == UpdateUrgency.Critical
+                ? UpdateBannerState.CriticalRequired
+                : UpdateBannerState.NormalAvailable;
+            _lastUpdateVersion = version;
+            _lastUpdateErrorCode = null;
+            _lastUpdateReleaseNotesUrl = outcome.VerifiedEnvelope.Manifest.ReleaseNotesUrl;
+
+            _updateState = _updateState with
+            {
+                InFlightClaimedAtUtc = null,
+                LastAutomaticCheckAtUtc = nowUtc,
+                LastBackgroundErrorCode = null,
+                CachedCandidateVersion = version,
+                CachedCandidateFetchedAtUtc = nowUtc,
+                CachedCandidateUrgency = urgency
+            };
+            _updateInstaller.SaveState(_updateState);
+            _logger?.Log(LogSeverity.Info, "Updates", $"Verified update available: v{version} (urgency={urgency}).");
+
+            if (!manual && !UpdateMonitorPolicy.ShouldSuppressPromptForRemindLater(urgency, _updateState, nowUtc))
+            {
+                SendWindowsSystemNotification(
+                    _localization.GetString("ToastUpdateAvailableTitle"),
+                    _localization.Format("ToastUpdateAvailableBodyFormat", version),
+                    isWarning: urgency == UpdateUrgency.Critical);
+            }
+        }
+        else
+        {
+            _lastUpdateBanner = UpdateBannerState.UpToDate;
+            _lastUpdateVersion = null;
+            _lastUpdateErrorCode = null;
+            _updateState = _updateState with
+            {
+                InFlightClaimedAtUtc = null,
+                LastAutomaticCheckAtUtc = nowUtc,
+                LastBackgroundErrorCode = null
+            };
+            _updateInstaller.SaveState(_updateState);
+            _logger?.Log(LogSeverity.Info, "Updates", $"Application is up to date (v{installedVersion}).");
+        }
+
+        _aboutWindow?.RenderUpdateState(_lastUpdateBanner, _lastUpdateVersion, _lastUpdateErrorCode, _lastUpdateReleaseNotesUrl);
+    }
+
+    private async Task InstallVerifiedUpdateAsync()
+    {
+        if (_updateClient is null || _updateInstaller is null || _latestUpdateOutcome is null)
+        {
+            return;
+        }
+
+        SelfUpdateInstallResult installResult = await _updateInstaller
+            .DownloadVerifyAndStageUpdateAsync(_updateClient, _latestUpdateOutcome)
+            .ConfigureAwait(true);
+
+        if (!installResult.Succeeded)
+        {
+            _lastUpdateBanner = UpdateBannerState.BackgroundError;
+            _lastUpdateErrorCode = installResult.DiagnosticCode ?? DiagnosticCode.UpdateInstallFailed;
+            _logger?.Log(LogSeverity.Error, "Updates", $"Verified update staging failed ({_lastUpdateErrorCode}).");
+            _aboutWindow?.RenderUpdateState(_lastUpdateBanner, _lastUpdateVersion, _lastUpdateErrorCode, _lastUpdateReleaseNotesUrl);
+            return;
+        }
+
+        _logger?.Log(LogSeverity.Info, "Updates", $"Verified update v{_lastUpdateVersion} staged; restarting to apply.");
+        QuitApplication();
+    }
+
+    private static string GetInstalledVersion()
+    {
+        string raw = Assembly.GetExecutingAssembly()
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+            ?? "0.9.2-rc.1";
+        int plusIdx = raw.IndexOf('+', StringComparison.Ordinal);
+        return plusIdx > 0 ? raw[..plusIdx] : raw;
+    }
+
     private void QuitApplication()
     {
         _logger?.Log(LogSeverity.Info, "App", "PasswordMonitor shutting down cleanly.");
@@ -519,6 +666,7 @@ public partial class App : Application
         }
 
         _powerMonitor?.Dispose();
+        _updateClient?.Dispose();
         _windowCoordinator?.CloseAll();
         _trayController?.Dispose();
         _logger?.Dispose();

@@ -14,22 +14,26 @@ public sealed partial class AboutWindow : Window
 
     private readonly LocalizationService _localization;
     private readonly Func<Task> _onCheckUpdates;
+    private readonly Func<Task> _onInstallUpdate;
     private readonly Action _onOpenLogs;
     private readonly Action<TroubleshootingDestination> _onOpenHelp;
     private string _releaseNotesUrl = DefaultReleaseNotesUrl;
     private string? _lastErrorCode;
     private UpdateBannerState _lastBannerState = UpdateBannerState.UpToDate;
     private string? _lastAvailableVersion;
+    private bool _isInstalling;
     private bool _isClosed;
 
     public AboutWindow(
         LocalizationService localization,
         Func<Task> onCheckUpdates,
+        Func<Task> onInstallUpdate,
         Action onOpenLogs,
         Action<TroubleshootingDestination> onOpenHelp)
     {
         _localization = localization;
         _onCheckUpdates = onCheckUpdates;
+        _onInstallUpdate = onInstallUpdate;
         _onOpenLogs = onOpenLogs;
         _onOpenHelp = onOpenHelp;
 
@@ -82,7 +86,10 @@ public sealed partial class AboutWindow : Window
             _ => _localization.GetString("AboutUpdateUpToDate")
         };
 
-        CheckForUpdatesButton.IsEnabled = bannerState != UpdateBannerState.Checking;
+        CheckForUpdatesButton.IsEnabled = bannerState != UpdateBannerState.Checking && !_isInstalling;
+        bool canInstall = bannerState is UpdateBannerState.NormalAvailable or UpdateBannerState.CriticalRequired;
+        InstallUpdateButton.Visibility = canInstall ? Visibility.Visible : Visibility.Collapsed;
+        InstallUpdateButton.IsEnabled = canInstall && !_isInstalling;
     }
 
     private void ApplyLocalizedLabels()
@@ -101,6 +108,7 @@ public sealed partial class AboutWindow : Window
             : _localization.GetString("AboutChannelPreProd");
 
         VersionText.Text = _localization.Format("AboutVersionFormat", version, channelText);
+        InstallUpdateButton.Content = _localization.GetString("AboutInstallUpdate");
         CheckForUpdatesButton.Content = _localization.GetString("SettingsCheckForUpdates");
         OpenLogsButton.Content = _localization.GetString("ActionLogs");
         OpenHelpButton.Content = _localization.GetString("ActionHelp");
@@ -109,8 +117,39 @@ public sealed partial class AboutWindow : Window
 
     private async void OnCheckForUpdatesClicked(object sender, RoutedEventArgs e)
     {
+        if (_isInstalling)
+        {
+            return;
+        }
+
         RenderUpdateState(UpdateBannerState.Checking, null, null);
         await _onCheckUpdates().ConfigureAwait(true);
+    }
+
+    private async void OnInstallUpdateClicked(object sender, RoutedEventArgs e)
+    {
+        if (_isInstalling)
+        {
+            return;
+        }
+
+        _isInstalling = true;
+        InstallUpdateButton.IsEnabled = false;
+        CheckForUpdatesButton.IsEnabled = false;
+        UpdateStatusText.Text = _localization.GetString("AboutInstallingUpdate");
+        try
+        {
+            await _onInstallUpdate().ConfigureAwait(true);
+        }
+        finally
+        {
+            _isInstalling = false;
+            if (!_isClosed)
+            {
+                InstallUpdateButton.IsEnabled = true;
+                CheckForUpdatesButton.IsEnabled = true;
+            }
+        }
     }
 
     private void OnOpenLogsClicked(object sender, RoutedEventArgs e) => _onOpenLogs();

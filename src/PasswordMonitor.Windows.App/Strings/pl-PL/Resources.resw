@@ -328,4 +328,9 @@
   <data name="SettingsDeleteAppConfirmTitle" xml:space="preserve"><value>Usunąć aplikację i dane lokalne?</value></data>
   <data name="SettingsDeleteAppConfirmBody" xml:space="preserve"><value>Spowoduje to usunięcie ustawień, logów, autostartu, skrótu w Menu Start, wpisu z Zainstalowanych aplikacji oraz folderu aplikacji (Menedżer poświadczeń Windows pozostaje nietknięty). Aplikacja zostanie natychmiast zamknięta.</value></data>
   <data name="ActionCancel" xml:space="preserve"><value>Anuluj</value></data>
+
+  <data name="AboutInstallUpdate" xml:space="preserve"><value>Zainstaluj aktualizację</value></data>
+  <data name="AboutInstallingUpdate" xml:space="preserve"><value>Pobieranie i weryfikacja podpisu aktualizacji...</value></data>
+  <data name="ToastUpdateAvailableTitle" xml:space="preserve"><value>Dostępna aktualizacja PasswordMonitor</value></data>
+  <data name="ToastUpdateAvailableBodyFormat" xml:space="preserve"><value>Dostępna jest wersja {0}. Otwórz O aplikacji, aby zainstalować automatycznie.</value></data>
 </root>
