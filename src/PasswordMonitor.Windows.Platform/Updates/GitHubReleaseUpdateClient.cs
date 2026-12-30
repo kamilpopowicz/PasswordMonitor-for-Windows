@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Runtime.Versioning;
+using System.Security.Cryptography;
 using System.Text.Json;
 using PasswordMonitor.Windows.Core.Diagnostics;
 using PasswordMonitor.Windows.Core.Updates;
@@ -12,6 +13,13 @@ public sealed record UpdateCheckOutcome(
     bool UpdateAvailable,
     SignedUpdateManifestEnvelope? VerifiedEnvelope,
     UpdateUrgency? Urgency,
+    string? DiagnosticCode,
+    string? FailureReason,
+    Uri? PayloadDownloadUri = null);
+
+public sealed record UpdateDownloadResult(
+    bool Succeeded,
+    string? LocalZipPath,
     string? DiagnosticCode,
     string? FailureReason);
 
@@ -42,7 +50,7 @@ public sealed class GitHubReleaseUpdateClient : IDisposable
             };
             _httpClient = new HttpClient(handler)
             {
-                Timeout = TimeSpan.FromSeconds(30)
+                Timeout = TimeSpan.FromSeconds(60)
             };
             _httpClient.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("PasswordMonitorForWindows", "1.0"));
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
@@ -58,10 +66,13 @@ public sealed class GitHubReleaseUpdateClient : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(repositorySlug);
         ArgumentNullException.ThrowIfNull(baseContext);
 
-        var latestUri = new Uri($"https://api.github.com/repos/{repositorySlug}/releases/latest");
+        Uri releaseEndpoint = baseContext.AllowPreReleases
+            ? new Uri($"https://api.github.com/repos/{repositorySlug}/releases?per_page=10")
+            : new Uri($"https://api.github.com/repos/{repositorySlug}/releases/latest");
+
         try
         {
-            using HttpResponseMessage releaseResponse = await SendWithAllowlistedRedirectsAsync(latestUri, cancellationToken).ConfigureAwait(false);
+            using HttpResponseMessage releaseResponse = await SendWithAllowlistedRedirectsAsync(releaseEndpoint, cancellationToken).ConfigureAwait(false);
             if (!releaseResponse.IsSuccessStatusCode)
             {
                 return new UpdateCheckOutcome(false, false, null, null, DiagnosticCode.UpdateCheckFailed, $"HTTP {(int)releaseResponse.StatusCode}");
@@ -69,8 +80,13 @@ public sealed class GitHubReleaseUpdateClient : IDisposable
 
             string releaseJson = await releaseResponse.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             using JsonDocument doc = JsonDocument.Parse(releaseJson);
-            JsonElement root = doc.RootElement;
+            JsonElement? selectedRelease = SelectTargetRelease(doc.RootElement, baseContext.AllowPreReleases);
+            if (!selectedRelease.HasValue)
+            {
+                return new UpdateCheckOutcome(true, false, null, null, null, null);
+            }
 
+            JsonElement root = selectedRelease.Value;
             string? tagName = root.TryGetProperty("tag_name", out JsonElement tagEl) ? tagEl.GetString() : null;
             if (string.IsNullOrWhiteSpace(tagName))
             {
@@ -85,7 +101,7 @@ public sealed class GitHubReleaseUpdateClient : IDisposable
             }
 
             string? manifestUrl = null;
-            bool payloadAssetPresent = false;
+            string? payloadUrl = null;
             if (root.TryGetProperty("assets", out JsonElement assetsEl) && assetsEl.ValueKind == JsonValueKind.Array)
             {
                 foreach (JsonElement asset in assetsEl.EnumerateArray())
@@ -99,20 +115,22 @@ public sealed class GitHubReleaseUpdateClient : IDisposable
                     }
                     else if (string.Equals(name, baseContext.ExpectedAssetName, StringComparison.Ordinal))
                     {
-                        payloadAssetPresent = true;
+                        payloadUrl = downloadUrl;
                     }
                 }
             }
 
-            if (string.IsNullOrWhiteSpace(manifestUrl) || !payloadAssetPresent)
+            if (string.IsNullOrWhiteSpace(manifestUrl) || string.IsNullOrWhiteSpace(payloadUrl))
             {
-                return new UpdateCheckOutcome(false, false, null, null, DiagnosticCode.UpdateSignatureInvalid, "Required release assets missing.");
+                return new UpdateCheckOutcome(false, false, null, null, DiagnosticCode.UpdateSignatureInvalid, "Required signed release assets missing.");
             }
 
             if (!Uri.TryCreate(manifestUrl, UriKind.Absolute, out Uri? manifestUri)
-                || !UpdateManifestVerifier.IsAllowedDownloadUri(manifestUri))
+                || !UpdateManifestVerifier.IsAllowedDownloadUri(manifestUri)
+                || !Uri.TryCreate(payloadUrl, UriKind.Absolute, out Uri? payloadUri)
+                || !UpdateManifestVerifier.IsAllowedDownloadUri(payloadUri))
             {
-                return new UpdateCheckOutcome(false, false, null, null, DiagnosticCode.UpdateSignatureInvalid, "Untrusted manifest URL host.");
+                return new UpdateCheckOutcome(false, false, null, null, DiagnosticCode.UpdateSignatureInvalid, "Untrusted manifest or payload URL host.");
             }
 
             using HttpResponseMessage manifestResponse = await SendWithAllowlistedRedirectsAsync(manifestUri, cancellationToken).ConfigureAwait(false);
@@ -131,7 +149,7 @@ public sealed class GitHubReleaseUpdateClient : IDisposable
                 return new UpdateCheckOutcome(false, false, null, null, verification.DiagnosticCode, verification.FailureReason);
             }
 
-            return new UpdateCheckOutcome(true, true, envelope, verification.Urgency, null, null);
+            return new UpdateCheckOutcome(true, true, envelope, verification.Urgency, null, null, payloadUri);
         }
         catch (HttpRequestException)
         {
@@ -147,6 +165,73 @@ public sealed class GitHubReleaseUpdateClient : IDisposable
         }
     }
 
+    public async Task<UpdateDownloadResult> DownloadAndVerifyPayloadAsync(
+        Uri payloadUri,
+        string expectedSha256,
+        string destinationZipPath,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(payloadUri);
+        ArgumentException.ThrowIfNullOrWhiteSpace(expectedSha256);
+        ArgumentException.ThrowIfNullOrWhiteSpace(destinationZipPath);
+
+        if (!UpdateManifestVerifier.IsAllowedDownloadUri(payloadUri))
+        {
+            return new UpdateDownloadResult(false, null, DiagnosticCode.UpdateSignatureInvalid, "Payload download host not on HTTPS allowlist.");
+        }
+
+        try
+        {
+            using HttpResponseMessage response = await SendWithAllowlistedRedirectsAsync(payloadUri, cancellationToken).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                return new UpdateDownloadResult(false, null, DiagnosticCode.UpdateCheckFailed, $"HTTP {(int)response.StatusCode} downloading update package.");
+            }
+
+            string? dir = Path.GetDirectoryName(destinationZipPath);
+            if (!string.IsNullOrWhiteSpace(dir))
+            {
+                System.IO.Directory.CreateDirectory(dir);
+            }
+
+            await using (Stream remoteStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false))
+            await using (var fileStream = new FileStream(destinationZipPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                await remoteStream.CopyToAsync(fileStream, cancellationToken).ConfigureAwait(false);
+            }
+
+            string actualSha256;
+            await using (var readStream = new FileStream(destinationZipPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                byte[] hash = await SHA256.HashDataAsync(readStream, cancellationToken).ConfigureAwait(false);
+                actualSha256 = Convert.ToHexString(hash).ToLowerInvariant();
+            }
+
+            if (!string.Equals(actualSha256, expectedSha256.Trim().ToLowerInvariant(), StringComparison.Ordinal))
+            {
+                TryDeleteFile(destinationZipPath);
+                return new UpdateDownloadResult(false, null, DiagnosticCode.UpdateHashMismatch, "Downloaded update archive failed SHA-256 verification.");
+            }
+
+            return new UpdateDownloadResult(true, destinationZipPath, null, null);
+        }
+        catch (HttpRequestException)
+        {
+            TryDeleteFile(destinationZipPath);
+            return new UpdateDownloadResult(false, null, DiagnosticCode.UpdateCheckFailed, "Network error while downloading update package.");
+        }
+        catch (TaskCanceledException)
+        {
+            TryDeleteFile(destinationZipPath);
+            return new UpdateDownloadResult(false, null, DiagnosticCode.UpdateCheckFailed, "Update download timed out.");
+        }
+        catch (IOException)
+        {
+            TryDeleteFile(destinationZipPath);
+            return new UpdateDownloadResult(false, null, DiagnosticCode.UpdateInstallFailed, "Failed to save downloaded update package.");
+        }
+    }
+
     public async Task<HttpResponseMessage> SendWithAllowlistedRedirectsAsync(Uri initialUri, CancellationToken cancellationToken)
     {
         Uri current = initialUri;
@@ -157,7 +242,7 @@ public sealed class GitHubReleaseUpdateClient : IDisposable
                 throw new HttpRequestException("Redirect or request host is not on the HTTPS allowlist.");
             }
 
-            HttpResponseMessage response = await _httpClient.GetAsync(current, cancellationToken).ConfigureAwait(false);
+            HttpResponseMessage response = await _httpClient.GetAsync(current, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
             if (IsRedirect(response.StatusCode) && response.Headers.Location is not null)
             {
                 Uri next = response.Headers.Location.IsAbsoluteUri
@@ -179,6 +264,52 @@ public sealed class GitHubReleaseUpdateClient : IDisposable
         if (_ownsClient)
         {
             _httpClient.Dispose();
+        }
+    }
+
+    private static JsonElement? SelectTargetRelease(JsonElement root, bool allowPreReleases)
+    {
+        if (root.ValueKind == JsonValueKind.Object)
+        {
+            bool isDraft = root.TryGetProperty("draft", out JsonElement d) && d.ValueKind == JsonValueKind.True;
+            return isDraft ? null : root;
+        }
+
+        if (root.ValueKind == JsonValueKind.Array)
+        {
+            foreach (JsonElement item in root.EnumerateArray())
+            {
+                bool isDraft = item.TryGetProperty("draft", out JsonElement d) && d.ValueKind == JsonValueKind.True;
+                if (isDraft)
+                {
+                    continue;
+                }
+
+                bool isPre = item.TryGetProperty("prerelease", out JsonElement p) && p.ValueKind == JsonValueKind.True;
+                if (!allowPreReleases && isPre)
+                {
+                    continue;
+                }
+
+                return item;
+            }
+        }
+
+        return null;
+    }
+
+    private static void TryDeleteFile(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch (IOException)
+        {
+            // Ignore cleanup failure.
         }
     }
 
