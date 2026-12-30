@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.2-rc.1](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/compare/v0.9.1-rc.1...v0.9.2-rc.1) (2026-12-30)
+
+
+### Added
+
+* **tray:** add tray flyout popover, native AppIcon, full uninstall, and Installed Apps entry ([4955219](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/commit/49552198f7206ca91c9af5482e45df4b2bf9a300))
+* **tray:** convert MainStatusWindow into tray flyout popover and add native AppIcon.ico ([0880f1f](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/commit/0880f1f2a5a8d67e39e5909037be1df188fc8143))
+* **uninstall:** add full in-app uninstall with confirmation and Windows Installed Apps registration ([c21b6d5](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/commit/c21b6d5cd3fd1c03e502c13a42fdac7e6d53378d))
+
+
+### Fixed
+
+* **help:** clarify Advanced mode requirement in FAQ steps and unify tab visibility guard ([c9a17c9](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/commit/c9a17c97ddc25663f0ba4beb5f76ff35b362f7ad))
+
 ## [0.9.1-rc.1](https://github.com/kamilpopowicz/PasswordMonitor-for-Windows/compare/v0.9.0-rc.1...v0.9.1-rc.1) (2026-12-23)
 
 
