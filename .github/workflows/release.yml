@@ -108,6 +108,7 @@ jobs:
             "publish/win-x64/coreclr.dll",
             "publish/win-x64/hostfxr.dll",
             "publish/win-x64/Microsoft.ui.xaml.dll",
+            "publish/win-x64/Assets/AppIcon.ico",
             "publish/win-x64/Strings/en-US/Resources.resw",
             "publish/win-x64/Strings/pl-PL/Resources.resw"
           )
